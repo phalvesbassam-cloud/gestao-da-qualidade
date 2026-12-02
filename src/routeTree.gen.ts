@@ -17,6 +17,7 @@ import { Route as QldQldeRouteImport } from './routes/qld-qlde'
 import { Route as OrganogramaRouteImport } from './routes/organograma'
 import { Route as InspecaoRouteImport } from './routes/inspecao'
 import { Route as IdfRouteImport } from './routes/idf'
+import { Route as ExperienciaRouteImport } from './routes/experiencia'
 import { Route as AuditoriaRouteImport } from './routes/auditoria'
 import { Route as AtualizarRouteImport } from './routes/atualizar'
 import { Route as ApresentacaoRouteImport } from './routes/apresentacao'
@@ -65,6 +66,11 @@ const IdfRoute = IdfRouteImport.update({
   path: '/idf',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ExperienciaRoute = ExperienciaRouteImport.update({
+  id: '/experiencia',
+  path: '/experiencia',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AuditoriaRoute = AuditoriaRouteImport.update({
   id: '/auditoria',
   path: '/auditoria',
@@ -108,6 +114,7 @@ export interface FileRoutesByFullPath {
   '/apresentacao': typeof ApresentacaoRoute
   '/atualizar': typeof AtualizarRoute
   '/auditoria': typeof AuditoriaRoute
+  '/experiencia': typeof ExperienciaRoute
   '/idf': typeof IdfRoute
   '/inspecao': typeof InspecaoRoute
   '/organograma': typeof OrganogramaRoute
@@ -125,6 +132,7 @@ export interface FileRoutesByTo {
   '/apresentacao': typeof ApresentacaoRoute
   '/atualizar': typeof AtualizarRoute
   '/auditoria': typeof AuditoriaRoute
+  '/experiencia': typeof ExperienciaRoute
   '/idf': typeof IdfRoute
   '/inspecao': typeof InspecaoRoute
   '/organograma': typeof OrganogramaRoute
@@ -143,6 +151,7 @@ export interface FileRoutesById {
   '/apresentacao': typeof ApresentacaoRoute
   '/atualizar': typeof AtualizarRoute
   '/auditoria': typeof AuditoriaRoute
+  '/experiencia': typeof ExperienciaRoute
   '/idf': typeof IdfRoute
   '/inspecao': typeof InspecaoRoute
   '/organograma': typeof OrganogramaRoute
@@ -162,6 +171,7 @@ export interface FileRouteTypes {
     | '/apresentacao'
     | '/atualizar'
     | '/auditoria'
+    | '/experiencia'
     | '/idf'
     | '/inspecao'
     | '/organograma'
@@ -179,6 +189,7 @@ export interface FileRouteTypes {
     | '/apresentacao'
     | '/atualizar'
     | '/auditoria'
+    | '/experiencia'
     | '/idf'
     | '/inspecao'
     | '/organograma'
@@ -196,6 +207,7 @@ export interface FileRouteTypes {
     | '/apresentacao'
     | '/atualizar'
     | '/auditoria'
+    | '/experiencia'
     | '/idf'
     | '/inspecao'
     | '/organograma'
@@ -214,6 +226,7 @@ export interface RootRouteChildren {
   ApresentacaoRoute: typeof ApresentacaoRoute
   AtualizarRoute: typeof AtualizarRoute
   AuditoriaRoute: typeof AuditoriaRoute
+  ExperienciaRoute: typeof ExperienciaRoute
   IdfRoute: typeof IdfRoute
   InspecaoRoute: typeof InspecaoRoute
   OrganogramaRoute: typeof OrganogramaRoute
@@ -283,6 +296,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IdfRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/experiencia': {
+      id: '/experiencia'
+      path: '/experiencia'
+      fullPath: '/experiencia'
+      preLoaderRoute: typeof ExperienciaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/auditoria': {
       id: '/auditoria'
       path: '/auditoria'
@@ -342,6 +362,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApresentacaoRoute: ApresentacaoRoute,
   AtualizarRoute: AtualizarRoute,
   AuditoriaRoute: AuditoriaRoute,
+  ExperienciaRoute: ExperienciaRoute,
   IdfRoute: IdfRoute,
   InspecaoRoute: InspecaoRoute,
   OrganogramaRoute: OrganogramaRoute,

@@ -1,0 +1,906 @@
+/* ─────────────────────────────────────────────────────────────────────────
+   EXPERIÊNCIA — direção de arte própria, isolada do restante do sistema.
+   Tudo é prefixado com .xp para não vazar para outras telas.
+   ───────────────────────────────────────────────────────────────────────── */
+
+.xp {
+  --xp-black: #050506;
+  --xp-ink: #0b0b0d;
+  --xp-graphite: #1a1b1e;
+  --xp-steel: #8d9096;
+  --xp-white: #f3f2ee;
+  --xp-dim: rgba(243, 242, 238, 0.56);
+  --xp-faint: rgba(243, 242, 238, 0.14);
+  --xp-red: #ec1c24;
+  --xp-red-deep: #8a0b10;
+  --xp-display: "Archivo", "Inter", system-ui, sans-serif;
+  --xp-serif: "Instrument Serif", Georgia, serif;
+  --xp-mono: "JetBrains Mono", ui-monospace, monospace;
+  --xp-body: "Inter", system-ui, sans-serif;
+  background: var(--xp-black);
+  color: var(--xp-white);
+  font-family: var(--xp-body);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: geometricPrecision;
+}
+.xp *,
+.xp *::before,
+.xp *::after {
+  box-sizing: border-box;
+}
+.xp ::selection {
+  background: var(--xp-red);
+  color: #fff;
+}
+html:has(.xp-explorando) {
+  background: #050506;
+  scrollbar-width: none;
+}
+html:has(.xp-explorando)::-webkit-scrollbar {
+  display: none;
+}
+html:has(.xp-fixo) {
+  overflow: hidden;
+}
+
+/* ── Teatro e palco 16:9 ───────────────────────────────────────────────── */
+.xp-teatro {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  background: var(--xp-black);
+  z-index: 10;
+}
+.xp-palco {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 1920px;
+  height: 1080px;
+  transform: translate(-50%, -50%) scale(var(--xp-s, 0.5));
+  transform-origin: 50% 50%;
+}
+.xp-cena {
+  position: absolute;
+  inset: 0;
+  visibility: hidden;
+  opacity: 0;
+}
+.xp-sangria {
+  position: absolute;
+  inset: -45% -40%;
+}
+.xp-cam {
+  position: absolute;
+  inset: 0;
+  transform-origin: 50% 50%;
+}
+.xp-abs {
+  position: absolute;
+}
+.xp-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+/* ── Tipografia ────────────────────────────────────────────────────────── */
+.xp-h {
+  font-family: var(--xp-display);
+  font-stretch: 125%;
+  font-variation-settings: "wdth" 125;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: -0.012em;
+  line-height: 0.86;
+  margin: 0;
+}
+.xp-h2 {
+  font-family: var(--xp-display);
+  font-stretch: 112%;
+  font-variation-settings: "wdth" 112;
+  font-weight: 300;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+  line-height: 1;
+  margin: 0;
+}
+.xp-serif {
+  font-family: var(--xp-serif);
+  font-style: italic;
+  font-weight: 400;
+  text-transform: none;
+  letter-spacing: -0.01em;
+}
+.xp-oco {
+  color: transparent;
+  -webkit-text-stroke: 1.5px rgba(243, 242, 238, 0.85);
+}
+.xp-p {
+  font-family: var(--xp-body);
+  font-weight: 300;
+  font-size: 30px;
+  line-height: 1.42;
+  color: var(--xp-dim);
+  margin: 0;
+}
+.xp-kicker {
+  font-family: var(--xp-mono);
+  font-size: 17px;
+  font-weight: 500;
+  letter-spacing: 0.42em;
+  text-transform: uppercase;
+  color: var(--xp-white);
+  display: flex;
+  align-items: center;
+  gap: 22px;
+}
+.xp-kicker::before {
+  content: "";
+  width: 64px;
+  height: 2px;
+  background: var(--xp-red);
+  flex: none;
+}
+.xp-mono {
+  font-family: var(--xp-mono);
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+}
+.xp-red {
+  color: var(--xp-red);
+}
+/* Máscara de revelação: cada linha sobe de dentro de uma janela. */
+.xp-linha {
+  display: block;
+  overflow: hidden;
+  /* folga para acentos de maiúsculas (Ê, Ã, Ç) não serem cortados pela máscara */
+  padding: 0.14em 0 0.08em;
+  margin: -0.14em 0 -0.08em;
+}
+.xp-linha > span {
+  display: block;
+  will-change: transform;
+}
+
+/* ── Atmosfera: grão de filme, vinheta, barras ─────────────────────────── */
+.xp-grao {
+  position: absolute;
+  inset: -100px;
+  pointer-events: none;
+  opacity: 0.045;
+  background-size: 180px 180px;
+  animation: xp-grao 0.9s steps(6) infinite;
+  z-index: 40;
+}
+@keyframes xp-grao {
+  0% { transform: translate(0, 0); }
+  20% { transform: translate(-31px, 17px); }
+  40% { transform: translate(23px, -41px); }
+  60% { transform: translate(-13px, 37px); }
+  80% { transform: translate(43px, 11px); }
+  100% { transform: translate(-7px, -23px); }
+}
+.xp-vinheta {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(ellipse 75% 70% at 50% 50%, transparent 52%, rgba(0, 0, 0, 0.78) 100%);
+  z-index: 39;
+}
+.xp-faixa {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 7vh;
+  background: #000;
+  z-index: 41;
+  pointer-events: none;
+}
+.xp-faixa.topo { top: 0; transform-origin: top; }
+.xp-faixa.base { bottom: 0; transform-origin: bottom; }
+.xp-flash {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 38;
+  opacity: 0;
+  background: radial-gradient(ellipse 60% 50% at 50% 50%, #fff 0%, rgba(255, 236, 230, 0.85) 30%, rgba(236, 28, 36, 0.25) 65%, transparent 100%);
+}
+.xp-poeira {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 30;
+}
+
+/* ── Cena 1: disco ─────────────────────────────────────────────────────── */
+.xp-disco {
+  position: absolute;
+  border-radius: 50%;
+}
+.xp-disco-metal {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background:
+    repeating-radial-gradient(circle at 50% 50%, rgba(255, 255, 255, 0.05) 0 1px, rgba(0, 0, 0, 0.09) 1px 3px, transparent 3px 5px),
+    conic-gradient(from 12deg, #2a2b2e, #6d7075 8%, #1d1e21 17%, #4b4e53 26%, #121315 36%, #7c7f84 47%, #222327 57%, #55585d 69%, #151618 79%, #6a6d72 90%, #2a2b2e);
+  animation: xp-gira 140s linear infinite;
+}
+.xp-disco-calor {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  mix-blend-mode: screen;
+  background: radial-gradient(circle at 50% 50%, transparent 47%, rgba(255, 70, 20, 0.0) 48%, rgba(255, 60, 20, 0.55) 62%, rgba(255, 140, 60, 0.75) 74%, rgba(236, 28, 36, 0.55) 86%, transparent 96%);
+}
+.xp-disco-cubo {
+  position: absolute;
+  inset: 31%;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 50% 50%, #050506 0 23%, #2c2d31 23.5% 26%, transparent 26.5%),
+    conic-gradient(from 40deg, #17181b, #44474c 12%, #121315 30%, #3a3c41 52%, #0f1012 70%, #4a4d52 88%, #17181b);
+  box-shadow: 0 0 0 10px rgba(0, 0, 0, 0.6), inset 0 0 40px rgba(0, 0, 0, 0.8);
+}
+@keyframes xp-gira {
+  to { transform: rotate(360deg); }
+}
+.xp-brilho {
+  position: absolute;
+  pointer-events: none;
+  mix-blend-mode: screen;
+}
+.xp-varredura {
+  position: absolute;
+  top: -20%;
+  bottom: -20%;
+  width: 420px;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.16), transparent);
+  transform: skewX(-18deg);
+  mix-blend-mode: overlay;
+  pointer-events: none;
+}
+.xp-flare {
+  position: absolute;
+  height: 2px;
+  left: -10%;
+  right: -10%;
+  background: linear-gradient(90deg, transparent, rgba(236, 28, 36, 0.0) 10%, rgba(255, 120, 110, 0.9) 50%, rgba(236, 28, 36, 0.0) 90%, transparent);
+  filter: blur(0.6px);
+  box-shadow: 0 0 24px 4px rgba(236, 28, 36, 0.45);
+}
+
+/* ── Fotografias reais ─────────────────────────────────────────────────── */
+.xp-foto {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.xp-foto-fundo {
+  position: absolute;
+  inset: -6%;
+  width: 112%;
+  height: 112%;
+  object-fit: cover;
+  filter: blur(38px) brightness(0.45) saturate(0.8);
+}
+
+/* ── Cena 4: monitor do Command Center ─────────────────────────────────── */
+.xp-tela {
+  position: absolute;
+  background: #08080a;
+  border-radius: 10px;
+  overflow: hidden;
+  box-shadow: 0 0 0 10px #111214, 0 0 0 11px #2a2b2f, 0 60px 160px rgba(0, 0, 0, 0.9), 0 0 220px rgba(120, 150, 255, 0.10);
+}
+.xp-ui {
+  position: absolute;
+  inset: 0;
+  padding: 26px 30px;
+  font-family: var(--xp-body);
+  color: #e9e9ec;
+  background: radial-gradient(ellipse at 85% 0%, rgba(236, 28, 36, 0.2), transparent 50%), linear-gradient(180deg, #16171b, #0c0c0f);
+}
+.xp-ui-chip {
+  display: inline-block;
+  font-size: 9px;
+  letter-spacing: 0.3em;
+  font-weight: 700;
+  color: #ff5a5f;
+  border: 1px solid rgba(236, 28, 36, 0.5);
+  border-radius: 999px;
+  padding: 5px 12px;
+}
+.xp-ui-tit {
+  font-family: "Sora", var(--xp-display);
+  font-size: 34px;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  margin-top: 10px;
+}
+.xp-ui-kpis {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 10px;
+  margin-top: 20px;
+}
+.xp-ui-kpi {
+  position: relative;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.04), rgba(255, 255, 255, 0.01));
+  padding: 12px 12px 14px;
+  overflow: hidden;
+}
+.xp-ui-kpi::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 2px;
+  background: var(--c, #888);
+}
+.xp-ui-kpi small {
+  display: block;
+  font-size: 8px;
+  letter-spacing: 0.22em;
+  font-weight: 700;
+  color: rgba(255, 255, 255, 0.55);
+}
+.xp-ui-kpi b {
+  display: block;
+  margin-top: 10px;
+  font-family: "Sora", var(--xp-display);
+  font-size: 26px;
+  font-weight: 800;
+  color: var(--c, #fff);
+  white-space: nowrap;
+}
+.xp-ui-kpi i {
+  display: block;
+  margin-top: 12px;
+  height: 18px;
+  width: 74%;
+  border-radius: 4px;
+  background: var(--c, #888);
+  opacity: 0.55;
+  filter: blur(3px);
+}
+.xp-ui-grafico {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+  height: 150px;
+  margin-top: 18px;
+  padding: 14px;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  background: rgba(255, 255, 255, 0.02);
+}
+.xp-ui-grafico span {
+  flex: 1;
+  border-radius: 3px 3px 0 0;
+  background: linear-gradient(180deg, #8b5cf6, rgba(139, 92, 246, 0.35));
+  transform-origin: bottom;
+}
+.xp-ui-linhas {
+  margin-top: 14px;
+  display: grid;
+  gap: 8px;
+}
+.xp-ui-linhas div {
+  height: 30px;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  background: linear-gradient(90deg, rgba(255, 255, 255, 0.05), rgba(255, 255, 255, 0.015));
+  position: relative;
+}
+.xp-ui-linhas div::after {
+  content: "";
+  position: absolute;
+  left: 14px;
+  top: 11px;
+  height: 8px;
+  width: var(--w, 40%);
+  border-radius: 3px;
+  background: rgba(255, 255, 255, 0.22);
+  filter: blur(1.5px);
+}
+
+/* ── Créditos do time ──────────────────────────────────────────────────── */
+.xp-retrato {
+  position: absolute;
+  overflow: hidden;
+  background: #111214;
+}
+.xp-retrato img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: grayscale(1) contrast(1.06) brightness(0.92);
+}
+.xp-retrato .xp-cor {
+  filter: none;
+}
+.xp-iniciais {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-family: var(--xp-display);
+  font-weight: 800;
+  font-size: 64px;
+  color: rgba(255, 255, 255, 0.2);
+  background: radial-gradient(circle at 50% 35%, #2a2b2f, #0d0d0f);
+}
+
+/* ── Interface sobre o teatro (fora do palco, em px reais) ─────────────── */
+.xp-ui-camada {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  pointer-events: none;
+}
+.xp-ui-camada > * {
+  pointer-events: auto;
+}
+.xp-btn {
+  appearance: none;
+  border: 1px solid rgba(243, 242, 238, 0.22);
+  background: rgba(10, 10, 12, 0.72);
+
+  color: var(--xp-white);
+  font-family: var(--xp-mono);
+  font-size: 11px;
+  letter-spacing: 0.26em;
+  text-transform: uppercase;
+  padding: 12px 18px;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+  transition: background 0.3s, border-color 0.3s, color 0.3s, transform 0.3s;
+}
+.xp-btn:hover {
+  border-color: rgba(243, 242, 238, 0.6);
+  background: rgba(243, 242, 238, 0.08);
+}
+.xp-btn:focus-visible {
+  outline: 2px solid var(--xp-red);
+  outline-offset: 3px;
+}
+.xp-btn-icone {
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  justify-content: center;
+}
+.xp-btn-red {
+  border-color: transparent;
+  background: var(--xp-red);
+}
+.xp-btn-red:hover {
+  background: #ff2b33;
+  border-color: transparent;
+}
+
+/* Botão principal "Assistir apresentação" */
+.xp-assistir {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 26px;
+  padding: 18px 34px 18px 18px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--xp-white);
+  color: #0a0a0b;
+  cursor: pointer;
+  text-align: left;
+  transition: transform 0.5s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.5s;
+  box-shadow: 0 0 0 0 rgba(236, 28, 36, 0.5), 0 30px 80px rgba(0, 0, 0, 0.6);
+}
+.xp-assistir:hover {
+  transform: translateY(-2px) scale(1.015);
+  box-shadow: 0 0 0 10px rgba(236, 28, 36, 0.12), 0 30px 90px rgba(236, 28, 36, 0.25);
+}
+.xp-assistir:focus-visible {
+  outline: 2px solid var(--xp-red);
+  outline-offset: 6px;
+}
+.xp-assistir-play {
+  position: relative;
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+  background: var(--xp-red);
+  display: grid;
+  place-items: center;
+  flex: none;
+}
+.xp-assistir-play::after {
+  content: "";
+  position: absolute;
+  inset: -8px;
+  border-radius: 50%;
+  border: 1px solid rgba(236, 28, 36, 0.55);
+  animation: xp-pulso 2.4s cubic-bezier(0.2, 0.7, 0.3, 1) infinite;
+}
+@keyframes xp-pulso {
+  0% { transform: scale(0.9); opacity: 1; }
+  100% { transform: scale(1.5); opacity: 0; }
+}
+.xp-assistir strong {
+  display: block;
+  font-family: var(--xp-display);
+  font-stretch: 125%;
+  font-variation-settings: "wdth" 125;
+  font-weight: 800;
+  font-size: 22px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.xp-assistir small {
+  display: block;
+  margin-top: 4px;
+  font-family: var(--xp-mono);
+  font-size: 11px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: rgba(10, 10, 11, 0.55);
+}
+.xp-explorar {
+  display: inline-flex;
+  align-items: center;
+  gap: 16px;
+  background: none;
+  border: 0;
+  color: var(--xp-white);
+  cursor: pointer;
+  font-family: var(--xp-mono);
+  font-size: 12px;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  padding: 14px 4px;
+}
+.xp-explorar span.xp-sublinha {
+  position: relative;
+}
+.xp-explorar span.xp-sublinha::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -6px;
+  height: 1px;
+  background: currentColor;
+  transform-origin: right;
+  transition: transform 0.6s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.xp-explorar:hover span.xp-sublinha::after {
+  transform: scaleX(0.3);
+}
+.xp-explorar:focus-visible {
+  outline: 2px solid var(--xp-red);
+  outline-offset: 6px;
+}
+
+/* Indicador "role para explorar" */
+.xp-role {
+  position: fixed;
+  left: 50%;
+  bottom: 34px;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  font-family: var(--xp-mono);
+  font-size: 10px;
+  letter-spacing: 0.42em;
+  color: var(--xp-dim);
+  z-index: 61;
+  pointer-events: none;
+}
+.xp-role i {
+  display: block;
+  width: 1px;
+  height: 46px;
+  background: linear-gradient(180deg, transparent, var(--xp-white));
+  position: relative;
+  overflow: hidden;
+}
+.xp-role i::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 14px;
+  background: var(--xp-red);
+  animation: xp-desce 2s cubic-bezier(0.6, 0, 0.3, 1) infinite;
+}
+@keyframes xp-desce {
+  from { transform: translateY(-16px); }
+  to { transform: translateY(48px); }
+}
+
+/* Capítulos (modo explorar) */
+.xp-capitulos {
+  position: fixed;
+  right: 28px;
+  top: 50%;
+  transform: translateY(-50%);
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  z-index: 61;
+}
+.xp-capitulos button {
+  appearance: none;
+  background: none;
+  border: 0;
+  padding: 2px 0;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 12px;
+  color: var(--xp-dim);
+  font-family: var(--xp-mono);
+  font-size: 10px;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+}
+.xp-capitulos button span {
+  opacity: 0;
+  transform: translateX(6px);
+  transition: opacity 0.4s, transform 0.4s;
+  white-space: nowrap;
+}
+.xp-capitulos button:hover span {
+  opacity: 1;
+  transform: none;
+}
+.xp-capitulos button i {
+  width: 22px;
+  height: 1px;
+  background: currentColor;
+  transition: width 0.4s, background 0.4s;
+}
+.xp-capitulos button[data-ativo="true"] {
+  color: var(--xp-white);
+}
+.xp-capitulos button[data-ativo="true"] i {
+  width: 44px;
+  background: var(--xp-red);
+}
+
+/* Barra de controles do modo TV */
+.xp-controles {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding: 80px 40px 30px;
+  background: linear-gradient(0deg, rgba(0, 0, 0, 0.85), transparent);
+  z-index: 70;
+  transition: opacity 0.6s ease, transform 0.6s ease;
+}
+.xp-controles[data-oculto="true"] {
+  opacity: 0;
+  transform: translateY(12px);
+  pointer-events: none;
+}
+.xp-topo {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 26px 32px;
+  z-index: 70;
+  transition: opacity 0.6s ease;
+}
+.xp-topo[data-oculto="true"] {
+  opacity: 0;
+  pointer-events: none;
+}
+.xp-trilho {
+  position: relative;
+  display: flex;
+  gap: 6px;
+  margin-bottom: 18px;
+}
+.xp-trilho > div {
+  position: relative;
+  height: 3px;
+  background: rgba(255, 255, 255, 0.16);
+  overflow: hidden;
+  cursor: pointer;
+}
+.xp-trilho > div > b {
+  position: absolute;
+  inset: 0;
+  background: var(--xp-white);
+  transform-origin: left;
+  transform: scaleX(0);
+}
+.xp-trilho-rotulos {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 22px;
+  font-family: var(--xp-mono);
+  font-size: 10px;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.45);
+}
+.xp-trilho-rotulos span[data-ativo="true"] {
+  color: var(--xp-white);
+}
+.xp-esconde-cursor,
+.xp-esconde-cursor * {
+  cursor: none !important;
+}
+
+/* Fim da apresentação */
+.xp-fim {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  display: grid;
+  place-items: end center;
+  padding-bottom: 12vh;
+  background: linear-gradient(0deg, rgba(0, 0, 0, 0.75), transparent 55%);
+}
+
+/* Barra de progresso do modo explorar */
+.xp-progresso {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 2px;
+  z-index: 62;
+  background: rgba(255, 255, 255, 0.06);
+}
+.xp-progresso b {
+  position: absolute;
+  inset: 0;
+  background: var(--xp-red);
+  transform-origin: left;
+  transform: scaleX(0);
+}
+
+/* Carregando */
+.xp-carregando {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  display: grid;
+  place-items: center;
+  background: #000;
+  font-family: var(--xp-mono);
+  font-size: 11px;
+  letter-spacing: 0.4em;
+  color: var(--xp-dim);
+  text-transform: uppercase;
+}
+.xp-carregando i {
+  display: block;
+  width: 160px;
+  height: 1px;
+  margin: 18px auto 0;
+  background: rgba(255, 255, 255, 0.12);
+  position: relative;
+  overflow: hidden;
+}
+.xp-carregando i::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--xp-red);
+  animation: xp-carrega 1.2s ease-in-out infinite;
+}
+@keyframes xp-carrega {
+  from { transform: translateX(-100%); }
+  to { transform: translateX(100%); }
+}
+
+/* Equipamentos mais modestos e quem prefere menos movimento */
+.xp-leve .xp-grao,
+.xp-leve .xp-poeira {
+  display: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .xp-grao,
+  .xp-poeira {
+    display: none;
+  }
+  .xp-disco-metal,
+  .xp-role i::after,
+  .xp-assistir-play::after {
+    animation: none;
+  }
+}
+@media (max-width: 720px) {
+  .xp-capitulos {
+    display: none;
+  }
+  .xp-controles {
+    padding: 60px 16px 18px;
+  }
+  .xp-topo {
+    padding: 16px;
+  }
+}
+
+.x2-led {
+  animation: xp-pisca 1.1s steps(2, jump-none) infinite;
+}
+@keyframes xp-pisca {
+  50% { opacity: 0.15; }
+}
+.x4-onda {
+  transform-origin: 50% 50%;
+  animation: xp-onda 0.9s ease-in-out infinite alternate;
+}
+.x4-onda:nth-child(3n) { animation-duration: 0.62s; }
+.x4-onda:nth-child(3n + 1) { animation-duration: 0.78s; animation-delay: -0.3s; }
+.x4-onda:nth-child(4n) { animation-duration: 1.1s; animation-delay: -0.5s; }
+@keyframes xp-onda {
+  from { transform: scaleY(0.18); }
+  to { transform: scaleY(1); }
+}
+
+/* Rótulos das peças na abertura 3D */
+.xp-rotulo { will-change: transform; }
+.xp-rotulo-in { position: absolute; left: 0; top: 0; opacity: 0; }
+.xp-rotulo-in i {
+  position: absolute; left: -5px; top: -5px; width: 10px; height: 10px; border-radius: 50%;
+  background: var(--xp-white); box-shadow: 0 0 0 5px rgba(243, 242, 238, 0.14);
+}
+.xp-rotulo-in span {
+  position: absolute; left: 0; top: 0; width: 76px; height: 1px;
+  background: linear-gradient(90deg, rgba(243, 242, 238, 0.85), rgba(243, 242, 238, 0.25));
+  transform-origin: 0 0; transform: rotate(-50deg);
+}
+.xp-rotulo-in b {
+  position: absolute; left: 50px; top: -82px; white-space: nowrap;
+  font-family: var(--xp-mono); font-weight: 500; font-size: 15px; letter-spacing: 0.24em;
+  text-transform: uppercase; color: var(--xp-white);
+  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.9);
+}
+.xp-rotulo-baixo span { transform: rotate(50deg); }
+.xp-rotulo-baixo b { top: 50px; }
+.xp-rotulo-destaque i { background: var(--xp-red); box-shadow: 0 0 0 6px rgba(236, 28, 36, 0.28), 0 0 24px rgba(236, 28, 36, 0.8); }
+.xp-rotulo-destaque span { width: 110px; background: linear-gradient(90deg, var(--xp-red), rgba(236, 28, 36, 0.3)); }
+.xp-rotulo-destaque b { left: 72px; top: -112px; font-family: var(--xp-display); font-weight: 800; font-size: 30px; letter-spacing: 0.06em; color: var(--xp-white); }
+.xp-rotulo-destaque b::after {
+  content: "a peça principal"; display: block; margin-top: 6px;
+  font-family: var(--xp-serif); font-style: italic; font-weight: 400; font-size: 22px;
+  letter-spacing: 0; text-transform: none; color: var(--xp-red);
+}
+/* perto da borda direita o rótulo vira para a esquerda */
+.xp-rotulo[data-esq="1"] .xp-rotulo-in span { transform: rotate(-130deg); }
+.xp-rotulo[data-esq="1"] .xp-rotulo-in.xp-rotulo-baixo span { transform: rotate(130deg); }
+.xp-rotulo[data-esq="1"] .xp-rotulo-in b { left: auto; right: 50px; text-align: right; }
+.xp-rotulo[data-esq="1"] .xp-rotulo-destaque b { right: 72px; }
+.xp-rotulo-destaque.xp-rotulo-baixo span { transform: rotate(40deg); }
+.xp-rotulo-destaque.xp-rotulo-baixo b { top: 64px; }
+
+/* Desempenho: camadas que só se deslocam (sem zoom) vão direto para a GPU */
+.x4-trilho, .x4-bokeh, .x5-creditos-faixa, .x2-movel, .x3-cursor, .xp-flash, .xp-faixa, .xp-varredura, .xp-cena {
+  will-change: transform, opacity;
+}
+.xp-grao { will-change: transform; }

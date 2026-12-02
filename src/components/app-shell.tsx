@@ -33,6 +33,7 @@ import {
   Presentation,
   Boxes,
   LayoutTemplate,
+  Clapperboard,
 } from "lucide-react";
 
 import {
@@ -78,6 +79,7 @@ const NAV = [
 
   { to: "/organograma", label: "Organograma", icon: Network, group: "Equipe" },
   { to: "/templates", label: "Templates", icon: LayoutTemplate, group: "Recursos" },
+  { to: "/experiencia", label: "Experiência", icon: Clapperboard, group: "Recursos" },
 
   { to: "/atualizar", label: "Atualizar dados", icon: CloudUpload, group: "Sistema" },
   { to: "/auditoria", label: "Auditoria", icon: History, group: "Sistema" },
@@ -107,6 +109,9 @@ function countActiveFilters(filters: Filters): number {
 }
 
 export function AppShell() {
+  const { pathname } = useLocation();
+  // A Experiência é um ambiente cinematográfico próprio: sem menu, cabeçalho ou filtros.
+  if (pathname.startsWith("/experiencia")) return <Outlet />;
   return (
     <FiltersProvider>
       <PresentationProvider>
