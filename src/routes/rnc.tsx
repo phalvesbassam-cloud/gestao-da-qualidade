@@ -1,12 +1,14 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useMemo } from "react";
-import { FileWarning, CheckCircle2, Clock } from "lucide-react";
+import { FileWarning, CheckCircle2, Clock, Workflow
+} from "lucide-react";
 import { KpiCard, PpmCard, SectionCard, DeltaBadge, EmptyState } from "@/components/dashboard-ui";
 import { Badge } from "@/components/ui/badge";
 import { PresentationSelectable } from "@/components/presentation-selectable";
 import { useDashboardFiltered } from "@/hooks/use-data";
 import { EvidenciaButton } from "@/components/rnc-evidencia-modal";
 import { Cell, Pie, PieChart, ResponsiveContainer, Tooltip, Legend } from "recharts";
+import { ModuloHero, StatusChip } from "@/components/modulo-hero";
 
 export const Route = createFileRoute("/rnc")({
   head: () => ({
@@ -53,6 +55,28 @@ function RncPage() {
 
   return (
     <div className="space-y-6">
+      <ModuloHero
+        eyebrow="Rastreabilidade das não conformidades"
+        icone={<Workflow className="h-3.5 w-3.5" />}
+        titulo="Relatórios de Não Conformidade"
+        descricao="Cada ocorrência acompanhada do registro à conclusão, com histórico e evidências."
+        status={
+          emAndamento > 0 ? (
+            <StatusChip tom="warning">{emAndamento.toLocaleString("pt-BR")} em andamento</StatusChip>
+          ) : (
+            <StatusChip>Todas concluídas</StatusChip>
+          )
+        }
+        etapas={{
+          titulo: "Esteira de tratativa",
+          progresso: rows.length ? concluidos / rows.length : 0,
+          itens: [
+            { rotulo: "Registradas", valor: rows.length },
+            { rotulo: "Em andamento", valor: emAndamento, cor: "var(--chart-conditional)" },
+            { rotulo: "Concluídas", valor: concluidos, cor: "var(--chart-approved)" },
+          ],
+        }}
+      />
 
       {/* KPIs */}
       <PresentationSelectable

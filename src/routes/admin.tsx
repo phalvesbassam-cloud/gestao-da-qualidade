@@ -9,6 +9,8 @@ import { Label } from "@/components/ui/label";
 import { SectionCard } from "@/components/dashboard-ui";
 import { getAppConfig, saveAppConfig } from "@/lib/sheets.functions";
 import { DEFAULT_NC_WEIGHTS, type NcWeights } from "@/lib/idf-calc";
+import { ModuloHero } from "@/components/modulo-hero";
+import { Settings2 } from "lucide-react";
 
 export const Route = createFileRoute("/admin")({
   head: () => ({ meta: [{ title: "Configurações — IR & Regras" }] }),
@@ -76,6 +78,12 @@ function AdminPage() {
 
   return (
     <div className="space-y-6 max-w-4xl">
+      <ModuloHero
+        eyebrow="Configurações do sistema"
+        icone={<Settings2 className="h-3.5 w-3.5" />}
+        titulo="Administração"
+        descricao="Parâmetros de cálculo e preferências do QualiHub."
+      />
       <SectionCard title="Janela de Recorrência (IR)">
         <div className="space-y-3">
           <div className="flex flex-wrap gap-2">

@@ -10,6 +10,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { listAuditLog, type AuditEntry } from "@/lib/sheets.functions";
+import { ModuloHero } from "@/components/modulo-hero";
 
 export const Route = createFileRoute("/auditoria")({
   head: () => ({ meta: [{ title: "Auditoria — Histórico de Alterações" }] }),
@@ -76,13 +77,12 @@ function AuditPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center gap-3">
-        <History className="h-5 w-5" />
-        <div>
-          <h1 className="text-xl font-semibold">Auditoria</h1>
-          <p className="text-xs text-muted-foreground">Histórico de alterações no dashboard</p>
-        </div>
-      </div>
+      <ModuloHero
+        eyebrow="Trilha de auditoria"
+        icone={<History className="h-3.5 w-3.5" />}
+        titulo="Auditoria"
+        descricao="Histórico de alterações feitas no QualiHub: quem alterou, o quê e quando."
+      />
 
       <SectionCard title="Filtros">
         <div className="grid grid-cols-2 md:grid-cols-4 gap-3">

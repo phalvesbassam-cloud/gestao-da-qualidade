@@ -28,13 +28,14 @@ import {
   AlertTriangle,
   Sparkles,
   Trophy,
-  Medal,
+  Medal, ScanLine
 } from "lucide-react";
 import { KpiCard, SectionCard, EmptyState } from "@/components/dashboard-ui";
 import { useDashboardFiltered } from "@/hooks/use-data";
 import type { IDFRow } from "@/lib/types";
 import { cn } from "@/lib/utils";
 import { PresentationSelectable } from "@/components/presentation-selectable";
+import { ModuloHero, StatusChip } from "@/components/modulo-hero";
 
 export const Route = createFileRoute("/inspecao")({
   head: () => ({
@@ -359,6 +360,25 @@ function InspecaoPage() {
 
   return (
     <div className="space-y-5">
+      <ModuloHero
+        eyebrow="Operação de inspeção"
+        icone={<ScanLine className="h-3.5 w-3.5" />}
+        titulo="Gestão de Inspeção"
+        descricao="Produtividade, eficiência e resultados da equipe de inspeção de recebimento."
+        status={
+          <StatusChip tom={acimaMeta === totalAvaliados ? "success" : "warning"}>
+            {acimaMeta} de {totalAvaliados} inspetores na meta
+          </StatusChip>
+        }
+        barra={{
+          titulo: "Resultado das inspeções no recorte",
+          segmentos: [
+            { rotulo: "Aprovadas", valor: totalAprovados, cor: "var(--chart-approved)" },
+            { rotulo: "Outros status", valor: Math.max(0, totalInsp - totalAprovados - totalReprovados), cor: "var(--chart-conditional)" },
+            { rotulo: "Reprovadas", valor: totalReprovados, cor: "var(--chart-rejected)" },
+          ],
+        }}
+      />
       {/* Filtros ativos */}
       {selected.size > 0 && (
         <div className="flex flex-wrap items-center gap-2 rounded-xl border bg-card px-3 py-2 card-premium">

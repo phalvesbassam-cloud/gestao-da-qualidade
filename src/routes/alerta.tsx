@@ -1,11 +1,13 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useMemo } from "react";
-import { AlertTriangle, CheckCircle2, Send } from "lucide-react";
+import { AlertTriangle, CheckCircle2, Send, Radar
+} from "lucide-react";
 import { KpiCard, PpmCard, SectionCard, DeltaBadge, EmptyState } from "@/components/dashboard-ui";
 import { Badge } from "@/components/ui/badge";
 import { PresentationSelectable } from "@/components/presentation-selectable";
 import { useDashboardFiltered } from "@/hooks/use-data";
 import { Bar, BarChart, CartesianGrid, Legend, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
+import { ModuloHero, StatusChip } from "@/components/modulo-hero";
 
 export const Route = createFileRoute("/alerta")({
   head: () => ({
@@ -49,6 +51,26 @@ function AlertaPage() {
 
   return (
     <div className="space-y-6">
+      <ModuloHero
+        eyebrow="Central de monitoramento"
+        icone={<Radar className="h-3.5 w-3.5" />}
+        titulo="Alertas da Qualidade"
+        descricao="Ocorrências de alerta (AQ) priorizadas pela tratativa e pelo envio ao fornecedor."
+        status={
+          pendentes > 0 ? (
+            <StatusChip tom="warning">{pendentes.toLocaleString("pt-BR")} em acompanhamento</StatusChip>
+          ) : (
+            <StatusChip>Sem pendências no recorte</StatusChip>
+          )
+        }
+        barra={{
+          titulo: "Situação das tratativas",
+          segmentos: [
+            { rotulo: "Finalizados", valor: finalizados, cor: "var(--chart-approved)" },
+            { rotulo: "Pendentes", valor: pendentes, cor: "var(--chart-alert)" },
+          ],
+        }}
+      />
 
       <PresentationSelectable
         item={{

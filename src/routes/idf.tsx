@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useMemo } from "react";
-import { Download } from "lucide-react";
+import { Download, Gauge
+} from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { PresentationSelectable } from "@/components/presentation-selectable";
@@ -21,6 +22,7 @@ import {
   XAxis,
   YAxis,
 } from "recharts";
+import { ModuloHero, StatusChip } from "@/components/modulo-hero";
 
 export const Route = createFileRoute("/idf")({
   head: () => ({
@@ -122,6 +124,21 @@ function IdfPage() {
 
   return (
     <div className="space-y-6">
+      <ModuloHero
+        eyebrow="Inteligência de desempenho"
+        icone={<Gauge className="h-3.5 w-3.5" />}
+        titulo="Índice de Desempenho de Fornecedores"
+        descricao="Inspeções de recebimento, pontuação de não conformidade e recorrência por fornecedor."
+        barra={{
+          titulo: "Fornecedores por faixa de desempenho",
+          segmentos: [
+            { rotulo: "A · Muito bom", valor: score.filter((f) => f.status === "verde").length, cor: "var(--chart-approved)" },
+            { rotulo: "B · Bom", valor: score.filter((f) => f.status === "azul").length, cor: "var(--chart-rnc)" },
+            { rotulo: "C · Atenção", valor: score.filter((f) => f.status === "amarelo").length, cor: "var(--chart-conditional)" },
+            { rotulo: "D · Crítico", valor: score.filter((f) => f.status === "vermelho").length, cor: "var(--chart-rejected)" },
+          ],
+        }}
+      />
 {/* KPIs PRINCIPAIS DO IDF */}
 <PresentationSelectable
   item={{

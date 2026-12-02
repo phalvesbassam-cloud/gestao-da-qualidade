@@ -139,27 +139,28 @@ function Supplier360Page() {
         <Badge variant="outline">Visão 360° · dados reais</Badge>
       </div>
 
-      <section className="overflow-hidden rounded-2xl border border-primary/20 bg-gradient-to-br from-card to-primary/[0.07] p-6 shadow-sm">
+      <section className="hero-panel p-6 md:p-7">
         <div className="flex flex-col gap-6 md:flex-row md:items-center md:justify-between">
           <div>
-            <div className="text-xs font-semibold uppercase tracking-[0.2em] text-primary">
-              Fornecedor 360°
-            </div>
-            <h2 className="mt-2 text-3xl font-bold tracking-tight md:text-5xl">{supplier}</h2>
+            <div className="eyebrow">Fornecedor 360° · inteligência de desempenho</div>
+            <h2
+              className="mt-3 font-display font-extrabold uppercase leading-[0.95] tracking-[-0.025em]"
+              style={{ fontSize: "clamp(2rem, 4vw, 3.5rem)", fontVariationSettings: '"wdth" 116' }}
+            >
+              {supplier}
+            </h2>
             <p className="mt-2 text-sm text-muted-foreground">
               Desempenho, risco, ocorrências e histórico conectados.
             </p>
           </div>
           {score ? (
-            <div className="min-w-64 rounded-2xl border bg-background/70 p-5 backdrop-blur">
+            <div className="min-w-64 rounded-[var(--radius-lg)] border border-border bg-background/50 p-5">
               <div className="flex items-center justify-between">
-                <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-                  Quality Score
-                </span>
+                <span className="t-label">Quality Score</span>
                 <CircleGauge className="h-5 w-5 text-primary" />
               </div>
               <div className="mt-2">
-                <span className="text-4xl font-bold tabular-nums">{score.score}</span>
+                <span className="kpi-value text-5xl">{score.score}</span>
                 <span className="text-sm text-muted-foreground"> / 100</span>
               </div>
               <Progress value={score.score} className="mt-3 h-2" />

@@ -1,4 +1,6 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import { ValorAnimado } from "@/components/valor-animado";
+import logoQualiHub from "@/assets/logo-qualihub.webp";
 import {
   AlertTriangle,
   ArrowDownRight,
@@ -97,28 +99,128 @@ export function QualityCommandHero({
           minute: "2-digit",
         })
       : "aguardando leitura";
+  const total = snapshot.aprovados + snapshot.condicionais + snapshot.reprovados;
+  const pct = (n: number) => (total > 0 ? (n / total) * 100 : 0);
   return (
-    <section className="relative overflow-hidden rounded-2xl border border-primary/20 bg-gradient-to-br from-card via-card to-primary/[0.07] p-5 shadow-sm md:p-7">
-      <div className="pointer-events-none absolute -right-20 -top-24 h-64 w-64 rounded-full bg-primary/10 blur-3xl" />
-      <div className="relative flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
-        <div>
-          <div className="mb-3 inline-flex items-center gap-2 rounded-full border border-primary/25 bg-primary/10 px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.22em] text-primary">
-            <CircleGauge className="h-3.5 w-3.5" /> QualiHub · Quality Intelligence Platform
+    <section className="hero-panel overflow-hidden">
+      <div className="grid gap-6 p-5 md:p-7 xl:grid-cols-[minmax(0,1fr)_auto] xl:items-center xl:gap-10 xl:p-8">
+        <div className="min-w-0">
+          <div className="eyebrow">
+            <img src={logoQualiHub} alt="" className="h-5 w-5" /> QualiHub · Quality Intelligence Platform
           </div>
-          <h2 className="font-display text-2xl font-bold tracking-tight md:text-4xl">
-            QUALITY COMMAND CENTER
+          <h2
+            className="mt-4 font-display font-extrabold uppercase leading-[0.92] tracking-[-0.03em]"
+            style={{ fontSize: "clamp(2rem, 4.2vw, 3.75rem)", fontVariationSettings: '"wdth" 118' }}
+          >
+            Quality
+            <br />
+            Command Center
           </h2>
-          <p className="mt-1 text-sm text-muted-foreground md:text-base">
-            Central de Inteligência da Qualidade
+          <p className="mt-3 max-w-xl text-sm text-muted-foreground md:text-[15px]">
+            Central de Inteligência da Qualidade — inspeção, desempenho de fornecedores e não
+            conformidades em um só painel.
           </p>
+          <div className="mt-6 flex flex-wrap items-center gap-2">
+            <span className="chip !border-success/30 !text-foreground">
+              <span className="live-dot" /> Atualizado {updatedLabel}
+            </span>
+            <HeroFact value={snapshot.fornecedores} label="fornecedores monitorados" />
+            <HeroFact value={snapshot.inspecoes} label="inspeções no recorte" />
+          </div>
         </div>
-        <div className="grid grid-cols-1 gap-2 text-xs sm:grid-cols-3 lg:min-w-[560px]">
-          <HeroFact value={snapshot.fornecedores} label="fornecedores monitorados" />
-          <HeroFact value={snapshot.inspecoes} label="inspeções no recorte" />
-          <HeroFact value={updatedLabel} label="dados atualizados" raw />
+
+        <div className="flex flex-col items-center gap-4 sm:flex-row xl:flex-col 2xl:flex-row">
+          <IdfGauge valor={snapshot.idfGlobal} />
+          <div className="w-full min-w-[220px] max-w-[300px] space-y-3">
+            <div className="t-label">Distribuição das inspeções</div>
+            <div className="flex h-2 w-full overflow-hidden rounded-full bg-muted">
+              <span className="h-full bg-[var(--chart-approved)]" style={{ width: `${pct(snapshot.aprovados)}%` }} />
+              <span className="h-full bg-[var(--chart-conditional)]" style={{ width: `${pct(snapshot.condicionais)}%` }} />
+              <span className="h-full bg-[var(--chart-rejected)]" style={{ width: `${pct(snapshot.reprovados)}%` }} />
+            </div>
+            {[
+              { rotulo: "Aprovados", valor: snapshot.aprovados, cor: "var(--chart-approved)" },
+              { rotulo: "Condicionais", valor: snapshot.condicionais, cor: "var(--chart-conditional)" },
+              { rotulo: "Reprovados", valor: snapshot.reprovados, cor: "var(--chart-rejected)" },
+            ].map((l) => (
+              <div key={l.rotulo} className="flex items-center justify-between gap-3 text-[13px]">
+                <span className="flex items-center gap-2 text-muted-foreground">
+                  <span className="h-2 w-2 rounded-[2px]" style={{ background: l.cor }} />
+                  {l.rotulo}
+                </span>
+                <span className="font-display font-semibold tabular-nums">
+                  {l.valor.toLocaleString("pt-BR")}
+                  <span className="ml-2 font-mono text-[10.5px] font-normal text-muted-foreground">
+                    {pct(l.valor).toLocaleString("pt-BR", { maximumFractionDigits: 1 })}%
+                  </span>
+                </span>
+              </div>
+            ))}
+          </div>
         </div>
       </div>
     </section>
+  );
+}
+
+/** Medidor de instrumento (escala 0–100%) para o IDF Global. */
+function IdfGauge({ valor }: { valor: number }) {
+  const [montado, setMontado] = useState(false);
+  useEffect(() => {
+    const id = requestAnimationFrame(() => setMontado(true));
+    return () => cancelAnimationFrame(id);
+  }, []);
+  const R = 78;
+  const ARCO = 240; // graus
+  const circ = 2 * Math.PI * R;
+  const comp = (circ * ARCO) / 360;
+  const v = Math.max(0, Math.min(100, Number(valor) || 0));
+  const cor = v >= 97 ? "var(--chart-approved)" : v >= 93 ? "var(--chart-conditional)" : "var(--chart-rejected)";
+  const ticks = Array.from({ length: 11 }, (_, i) => i);
+  return (
+    <div className="relative h-[190px] w-[200px] shrink-0">
+      <svg viewBox="0 0 200 190" className="h-full w-full" aria-label={`IDF Global ${v}%`}>
+        <g transform="rotate(150 100 100)">
+          <circle cx={100} cy={100} r={R} fill="none" strokeWidth={10} className="gauge-track" strokeDasharray={`${comp} ${circ}`} strokeLinecap="round" />
+          <circle
+            cx={100}
+            cy={100}
+            r={R}
+            fill="none"
+            stroke={cor}
+            strokeWidth={10}
+            strokeLinecap="round"
+            strokeDasharray={`${comp} ${circ}`}
+            strokeDashoffset={montado ? comp * (1 - v / 100) : comp}
+            style={{ transition: "stroke-dashoffset 1.1s cubic-bezier(.2,.8,.2,1)", filter: `drop-shadow(0 0 8px ${cor})` }}
+          />
+        </g>
+        <g className="gauge-ticks">
+          {ticks.map((i) => {
+            const a = ((150 + (ARCO * i) / 10) * Math.PI) / 180;
+            const r1 = R + 12;
+            const r2 = R + (i % 5 === 0 ? 19 : 15);
+            return (
+              <line
+                key={i}
+                x1={Math.round((100 + r1 * Math.cos(a)) * 100) / 100}
+                y1={Math.round((100 + r1 * Math.sin(a)) * 100) / 100}
+                x2={Math.round((100 + r2 * Math.cos(a)) * 100) / 100}
+                y2={Math.round((100 + r2 * Math.sin(a)) * 100) / 100}
+                strokeWidth={i % 5 === 0 ? 1.6 : 1}
+              />
+            );
+          })}
+        </g>
+      </svg>
+      <div className="absolute inset-0 flex flex-col items-center justify-center pb-2 text-center">
+        <span className="t-label">IDF Global</span>
+        <span className="kpi-value mt-1.5 text-[2.6rem]" style={{ color: cor }}>
+          <ValorAnimado value={`${v.toLocaleString("pt-BR")}%`} />
+        </span>
+        <span className="mt-1 font-mono text-[10px] text-muted-foreground">aprovados ÷ total</span>
+      </div>
+    </div>
   );
 }
 
@@ -132,14 +234,12 @@ function HeroFact({
   raw?: boolean;
 }) {
   return (
-    <div className="rounded-xl border bg-background/55 px-3 py-3 backdrop-blur">
-      <div className="font-semibold tabular-nums">
+    <span className="chip">
+      <b className="font-display text-[12px] font-semibold text-foreground tabular-nums">
         {raw ? value : Number(value).toLocaleString("pt-BR")}
-      </div>
-      <div className="mt-0.5 text-[10px] uppercase tracking-wider text-muted-foreground">
-        {label}
-      </div>
-    </div>
+      </b>
+      {label}
+    </span>
   );
 }
 

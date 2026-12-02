@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { cn } from "@/lib/utils";
+import { ValorAnimado } from "@/components/valor-animado";
 import { calcPPM } from "@/lib/idf-calc";
 import type { IDFRow } from "@/lib/types";
 import {
@@ -60,10 +61,11 @@ export const chartTooltip = {
   contentStyle: {
     background: "var(--color-popover)",
     border: "1px solid var(--color-border)",
-    borderRadius: 10,
+    borderLeft: "2px solid var(--color-primary)",
+    borderRadius: 8,
     fontSize: 12,
     color: "var(--color-popover-foreground)",
-    boxShadow: "0 12px 32px -14px rgb(0 0 0 / 0.35)",
+    boxShadow: "var(--elev-3)",
   },
   labelStyle: { color: "var(--color-popover-foreground)", fontWeight: 600 },
   itemStyle: { color: "var(--color-popover-foreground)" },
@@ -176,20 +178,21 @@ function KpiFrame({
           : undefined
       }
       className={cn(
-        "surface card-premium group flex min-h-[156px] flex-col overflow-hidden p-4",
+        "surface card-premium kpi-card group flex min-h-[156px] flex-col overflow-hidden py-4 pl-5 pr-4",
         onClick &&
           "cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/60",
         className,
       )}
     >
-      {/* Faixa de cor do indicador */}
-      <span className={cn("absolute inset-x-0 top-0 h-[3px] opacity-80", TONE_BG[tone])} />
+      {/* Marcador de tom do indicador + cantoneira técnica */}
+      <span className={cn("kpi-tone", TONE_BG[tone])} />
       <span
         className={cn(
-          "pointer-events-none absolute -right-10 -top-12 h-28 w-28 rounded-full opacity-[0.08] blur-2xl transition-opacity group-hover:opacity-[0.16]",
+          "pointer-events-none absolute -left-16 top-1/2 h-32 w-32 -translate-y-1/2 rounded-full opacity-[0.06] blur-2xl transition-opacity duration-300 group-hover:opacity-[0.14]",
           TONE_BG[tone],
         )}
       />
+      <span className="kpi-corner" />
       {children}
     </div>
   );
@@ -198,14 +201,13 @@ function KpiFrame({
 function KpiHeader({ label, tone, icon }: { label: ReactNode; tone: Tone; icon?: ReactNode }) {
   return (
     <div className="relative flex min-h-[28px] items-start justify-between gap-2">
-      <div className="flex min-w-0 items-center gap-2 text-[11px] font-semibold uppercase leading-tight tracking-[0.12em] text-muted-foreground">
-        <span className={cn("inline-block h-1.5 w-1.5 shrink-0 rounded-full", TONE_BG[tone])} />
+      <div className="t-label flex min-w-0 items-center gap-2 leading-tight">
         <span className="truncate">{label}</span>
       </div>
       {icon && (
         <div
           className={cn(
-            "flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-border bg-background/60",
+            "flex h-7 w-7 shrink-0 items-center justify-center rounded-[7px] border border-border bg-background/50 transition-colors [&_svg]:h-3.5 [&_svg]:w-3.5",
             TONE_TEXT[tone],
           )}
         >
@@ -218,8 +220,9 @@ function KpiHeader({ label, tone, icon }: { label: ReactNode; tone: Tone; icon?:
 
 function KpiAction({ label }: { label: string }) {
   return (
-    <div className="mt-auto pt-2 text-[10px] font-semibold uppercase tracking-wider text-primary opacity-70 transition-opacity group-hover:opacity-100">
-      {label} →
+    <div className="mt-auto flex items-center gap-1.5 pt-3 font-mono text-[9.5px] font-semibold uppercase tracking-[0.16em] text-muted-foreground transition-colors group-hover:text-primary">
+      {label}
+      <ArrowRight className="h-3 w-3 transition-transform duration-200 group-hover:translate-x-0.5" />
     </div>
   );
 }
@@ -233,6 +236,8 @@ export function KpiCard({
   delta,
   onClick,
   actionLabel = "Ver análise",
+  destaque = false,
+  className,
 }: {
   label: string;
   value: ReactNode;
@@ -242,27 +247,28 @@ export function KpiCard({
   delta?: ReactNode;
   onClick?: () => void;
   actionLabel?: string;
+  /** Indicador principal: número maior, ocupa mais espaço. */
+  destaque?: boolean;
+  className?: string;
 }) {
   return (
-    <KpiFrame tone={tone} onClick={onClick}>
+    <KpiFrame tone={tone} onClick={onClick} className={cn(destaque && "min-h-[176px]", className)}>
       <KpiHeader label={label} tone={tone} icon={icon} />
       <div
-        className={cn(
-          "relative mt-3 truncate font-display font-bold leading-none tracking-tight tabular-nums",
-          TONE_TEXT[tone],
-        )}
+        className={cn("kpi-value relative mt-4 truncate", TONE_TEXT[tone])}
         style={{
-          fontSize:
-            typeof value === "string" && value.length > 10
+          fontSize: destaque
+            ? "clamp(2.5rem, 3.4vw, 3.5rem)"
+            : typeof value === "string" && value.length > 10
               ? "clamp(1.35rem, 1.6vw, 1.9rem)"
-              : "clamp(1.875rem, 2.5vw, 2.5rem)",
+              : "clamp(1.9rem, 2.5vw, 2.6rem)",
         }}
         title={typeof value === "string" ? value : undefined}
       >
-        {typeof value === "number" ? value.toLocaleString("pt-BR") : value}
+        <ValorAnimado value={value} />
       </div>
       {hint && (
-        <div className="relative mt-1.5 line-clamp-2 text-[12px] text-muted-foreground">{hint}</div>
+        <div className="relative mt-2 line-clamp-2 text-[12px] text-muted-foreground">{hint}</div>
       )}
       {delta && <div className="relative mt-auto pt-2">{delta}</div>}
       {onClick && !delta && <KpiAction label={actionLabel} />}
@@ -307,22 +313,26 @@ export function PpmCard({
   idf,
   previous,
   onClick,
+  destaque = false,
+  className,
 }: {
   idf: IDFRow[];
   previous?: IDFRow[] | null;
   onClick?: () => void;
+  destaque?: boolean;
+  className?: string;
 }) {
   const { ppm, ncQt, totalQt } = calcPPM(idf);
   const prev = previous ? calcPPM(previous) : null;
   const periodo = useMemo(() => periodoDasLinhas(idf), [idf]);
   return (
-    <KpiFrame tone="ppm" onClick={onClick}>
+    <KpiFrame tone="ppm" onClick={onClick} className={cn(destaque && "min-h-[176px]", className)}>
       <KpiHeader label="PPM" tone="ppm" icon={<Target className="h-4 w-4" />} />
       <div
-        className="relative mt-3 font-display font-bold leading-none tracking-tight tabular-nums text-[var(--chart-ppm)]"
-        style={{ fontSize: "clamp(1.875rem, 2.5vw, 2.5rem)" }}
+        className="kpi-value relative mt-4 text-[var(--chart-ppm)]"
+        style={{ fontSize: destaque ? "clamp(2.5rem, 3.4vw, 3.5rem)" : "clamp(1.9rem, 2.5vw, 2.6rem)" }}
       >
-        {ppm.toLocaleString("pt-BR")}
+        <ValorAnimado value={ppm.toLocaleString("pt-BR")} />
       </div>
       <div className="relative mt-1.5 text-[12px] text-muted-foreground">
         {ncQt.toLocaleString("pt-BR")} peças NC / {totalQt.toLocaleString("pt-BR")} inspecionadas
@@ -854,17 +864,19 @@ export function SectionCard({
 
   return (
     <section ref={ref} className={cn("surface section-premium overflow-hidden", className)}>
-      <header className="flex items-center justify-between gap-3 border-b border-border px-4 py-3">
-        <div className="flex min-w-0 items-center gap-2.5">
-          {icon && (
-            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-border bg-background/60 text-primary">
+      <header className="flex items-center justify-between gap-3 border-b border-[var(--hairline)] px-4 py-3.5 md:px-5">
+        <div className="flex min-w-0 items-center gap-3">
+          {icon ? (
+            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[8px] border border-border bg-background/50 text-[var(--modulo)] [&_svg]:h-4 [&_svg]:w-4">
               {icon}
             </span>
+          ) : (
+            <span className="h-5 w-[3px] shrink-0 rounded-full bg-[var(--modulo)] opacity-80" />
           )}
           <div className="min-w-0">
-            <h2 className="truncate font-display text-sm font-semibold">{title}</h2>
+            <h2 className="truncate font-display text-[15px] font-semibold tracking-tight">{title}</h2>
             {subtitle && (
-              <div className="truncate text-[11px] text-muted-foreground">{subtitle}</div>
+              <div className="mt-0.5 truncate text-[12px] text-muted-foreground">{subtitle}</div>
             )}
           </div>
         </div>
@@ -879,16 +891,18 @@ export function SectionCard({
           )}
         </div>
       </header>
-      <div className={cn("p-4", bodyClassName)}>{children}</div>
+      <div className={cn("p-4 md:p-5", bodyClassName)}>{children}</div>
     </section>
   );
 }
 
 export function EmptyState({ label = "Nenhum dado encontrado" }: { label?: string }) {
   return (
-    <div className="flex min-h-[180px] flex-col items-center justify-center rounded-xl border border-dashed bg-muted/30 p-6 text-center text-sm text-muted-foreground">
-      <BarChart3 className="mb-2 h-5 w-5 opacity-70" />
-      {label}
+    <div className="flex min-h-[180px] flex-col items-center justify-center gap-3 rounded-[var(--radius-lg)] border border-dashed border-border bg-[repeating-linear-gradient(135deg,transparent_0_10px,color-mix(in_oklab,var(--color-foreground)_2.5%,transparent)_10px_11px)] p-6 text-center text-sm text-muted-foreground">
+      <span className="grid h-10 w-10 place-items-center rounded-[10px] border border-border bg-card">
+        <BarChart3 className="h-4 w-4 opacity-70" />
+      </span>
+      <span>{label}</span>
     </div>
   );
 }

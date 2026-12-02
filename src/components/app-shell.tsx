@@ -34,7 +34,12 @@ import {
   Boxes,
   LayoutTemplate,
   Clapperboard,
+  Menu,
+  ChevronRight,
 } from "lucide-react";
+import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
+import logoBranca from "@/assets/templates/logo-frasle-branca.png";
+import logoQualiHub from "@/assets/logo-qualihub.webp";
 
 import {
   Select,
@@ -85,6 +90,53 @@ const NAV = [
   { to: "/auditoria", label: "Auditoria", icon: History, group: "Sistema" },
   { to: "/admin", label: "Admin", icon: Settings, group: "Sistema" },
 ] as const;
+
+/** Personalidade visual de cada módulo (acento discreto em painéis e breadcrumbs). */
+function moduloDaRota(path: string): string {
+  if (path.startsWith("/fornecedor/")) return "fornecedores";
+  if (["/reuniao", "/rdm", "/qld-qlde", "/apresentacao"].includes(path)) return "executivo";
+  if (path === "/alerta") return "monitoramento";
+  if (path === "/rnc") return "rastreabilidade";
+  if (path === "/organograma") return "equipe";
+  if (["/atualizar", "/auditoria", "/admin", "/templates"].includes(path)) return "sistema";
+  return "analitico";
+}
+
+function NavLista({ expandido, aoNavegar }: { expandido: boolean; aoNavegar?: () => void }) {
+  const location = useLocation();
+  return (
+    <nav className="flex-1 overflow-y-auto overflow-x-hidden px-2 py-2">
+      {NAV.map((n, i) => {
+        const active = location.pathname === n.to;
+        const Icon = n.icon;
+        const newGroup = i === 0 || NAV[i - 1].group !== n.group;
+        return (
+          <div key={n.to}>
+            {newGroup && (
+              <div className={cn("flex h-7 items-end px-3 pb-1.5", i > 0 && "mt-3")}>
+                {expandido ? (
+                  <span className="nav-group">{n.group}</span>
+                ) : (
+                  i > 0 && <span className="mx-auto block h-px w-5 bg-sidebar-border" />
+                )}
+              </div>
+            )}
+            <Link
+              to={n.to}
+              title={n.label}
+              onClick={aoNavegar}
+              data-active={active}
+              className={cn("nav-item mb-0.5", !expandido && "justify-center px-0")}
+            >
+              <Icon className="h-[17px] w-[17px] shrink-0" />
+              {expandido && <span>{n.label}</span>}
+            </Link>
+          </div>
+        );
+      })}
+    </nav>
+  );
+}
 
 function countActiveFilters(filters: Filters): number {
   return (
@@ -152,7 +204,9 @@ const handleFinishSelection = useCallback(() => {
   router.navigate({ to: alvo?.tipo === "template" ? "/templates" : "/apresentacao" });
 }, [finishSelection, router]);
 
-const { dark, mounted, toggle: toggleTheme } = useTheme();  const [hover, setHover] = useState(false);
+const { dark, mounted, toggle: toggleTheme } = useTheme();
+  const [hover, setHover] = useState(false);
+  const [menuMobile, setMenuMobile] = useState(false);
   const [filtersOpen, setFiltersOpen] = useState(false);
   const activeFilterCount = countActiveFilters(filters);
 
@@ -173,79 +227,37 @@ const { dark, mounted, toggle: toggleTheme } = useTheme();  const [hover, setHov
 
   return (
     <div className="min-h-screen">
-      {/* Sidebar — collapsed rail, expand on hover */}
+      {/* Trilho lateral — compacto; expande ao passar o mouse (sobrepõe, sem empurrar o conteúdo) */}
       {sidebarVisible && (
         <aside
           onMouseEnter={() => setHover(true)}
           onMouseLeave={() => setHover(false)}
           className={cn(
-            "hidden md:flex fixed inset-y-0 left-0 flex-col bg-sidebar text-sidebar-foreground border-r border-sidebar-border z-40 transition-[width] duration-200 ease-out overflow-hidden",
-            sidebarOpen ? "w-60" : "w-16",
+            "nav-rail hidden md:flex fixed inset-y-0 left-0 z-40 flex-col overflow-hidden border-r border-sidebar-border text-sidebar-foreground transition-[width,box-shadow] duration-200 ease-out",
+            sidebarOpen ? "w-64 shadow-[24px_0_60px_-30px_rgb(0_0_0/0.8)]" : "w-[68px]",
           )}
         >
-          <div className="px-2 py-3 border-b border-sidebar-border bg-white flex items-center justify-center h-16 shrink-0">
-            <div className="logo-glow inline-flex items-center justify-center">
-              <img
-                src={logo}
-                alt="Frasle Mobility"
-                className={cn(
-                  "object-contain transition-all",
-                  sidebarOpen ? "h-10 w-auto" : "h-8 w-8",
-                )}
-              />
-            </div>
-          </div>
-          {sidebarOpen && (
-            <div className="px-5 pt-4 pb-2">
-              <div className="text-[10px] font-semibold uppercase tracking-[0.18em] text-sidebar-primary">
-                QualiHub
-              </div>
-              <div className="mt-0.5 whitespace-nowrap font-display text-sm font-semibold text-sidebar-accent-foreground">
-                Gestão da Qualidade
-              </div>
-            </div>
-          )}
-          <nav className="flex-1 overflow-y-auto overflow-x-hidden px-2 py-3">
-            {NAV.map((n, i) => {
-              const active = location.pathname === n.to;
-              const Icon = n.icon;
-              const newGroup = i === 0 || NAV[i - 1].group !== n.group;
-              return (
-                <div key={n.to}>
-                  {newGroup && (
-                    <div className={cn("h-6 px-3", i > 0 && "mt-2")}>
-                      {sidebarOpen ? (
-                        <span className="text-[10px] font-semibold uppercase tracking-[0.16em] text-sidebar-foreground/45 whitespace-nowrap">
-                          {n.group}
-                        </span>
-                      ) : (
-                        i > 0 && <span className="mx-auto mt-3 block h-px w-6 bg-sidebar-border" />
-                      )}
-                    </div>
-                  )}
-                  <Link
-                    to={n.to}
-                    title={n.label}
-                    className={cn(
-                      "relative mb-0.5 flex items-center gap-3 rounded-lg px-3 py-2 text-sm transition-colors whitespace-nowrap",
-                      active
-                        ? "bg-sidebar-primary text-sidebar-primary-foreground shadow-[0_8px_20px_-10px] shadow-sidebar-primary"
-                        : "text-sidebar-foreground/75 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground",
-                    )}
-                  >
-                    <Icon className="h-4 w-4 shrink-0" />
-                    {sidebarOpen && <span className="font-medium">{n.label}</span>}
-                  </Link>
+          <div className="flex h-16 shrink-0 items-center gap-3 border-b border-sidebar-border px-4">
+            <img src={logoQualiHub} alt="QualiHub" className="h-9 w-9 shrink-0 drop-shadow-[0_4px_14px_oklch(0.6_0.22_27/0.45)]" />
+            {sidebarOpen && (
+              <div className="min-w-0 leading-tight">
+                <img src={logoBranca} alt="Frasle Mobility" className="h-[15px] w-auto opacity-95" />
+                <div className="mt-1 whitespace-nowrap font-mono text-[9.5px] uppercase tracking-[0.2em] text-sidebar-foreground/55">
+                  QualiHub · Qualidade
                 </div>
-              );
-            })}
-          </nav>
-          {sidebarOpen && (
-            <div className="p-4 text-[10px] text-sidebar-foreground/50 border-t border-sidebar-border whitespace-nowrap">
-              Última leitura:{" "}
-              {q.data?.fetchedAt ? new Date(q.data.fetchedAt).toLocaleTimeString("pt-BR") : "—"}
-            </div>
-          )}
+              </div>
+            )}
+          </div>
+          <NavLista expandido={sidebarOpen} />
+          <div className={cn("flex items-center gap-2.5 border-t border-sidebar-border px-[26px] py-3.5", sidebarOpen && "px-5")}>
+            <span className={cn("live-dot shrink-0", q.isFetching && "!bg-warning")} />
+            {sidebarOpen && (
+              <span className="whitespace-nowrap font-mono text-[10px] uppercase tracking-[0.14em] text-sidebar-foreground/55">
+                {q.isFetching ? "Sincronizando" : "Sincronizado"} ·{" "}
+                {q.data?.fetchedAt ? new Date(q.data.fetchedAt).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" }) : "—"}
+              </span>
+            )}
+          </div>
         </aside>
       )}
 
@@ -258,15 +270,33 @@ const { dark, mounted, toggle: toggleTheme } = useTheme();  const [hover, setHov
 
       {/* Conteúdo principal */}
       <div
-        className={cn("flex flex-col min-w-0 transition-[margin] duration-200", !tv && "md:ml-16")}
+        data-modulo={moduloDaRota(location.pathname)}
+        className={cn("flex flex-col min-w-0 transition-[margin] duration-200", !tv && "md:ml-[68px]")}
       >
-        <header className="sticky top-0 z-30 border-b border-border bg-background/80 backdrop-blur-xl supports-[backdrop-filter]:bg-background/70">
-          <div className="flex items-center gap-2 px-3 py-3 md:gap-3 md:px-6">
+        <header className="topbar sticky top-0 z-30 border-b border-border">
+          <div className="flex min-h-16 items-center gap-2 px-3 py-2.5 md:gap-3 md:px-6 xl:px-8">
+            {!tv && (
+              <Sheet open={menuMobile} onOpenChange={setMenuMobile}>
+                <SheetTrigger asChild>
+                  <Button size="icon" variant="ghost" className="md:hidden h-9 w-9 shrink-0" title="Menu">
+                    <Menu className="h-5 w-5" />
+                  </Button>
+                </SheetTrigger>
+                <SheetContent side="left" className="nav-rail w-72 border-sidebar-border p-0 text-sidebar-foreground">
+                  <SheetTitle className="sr-only">Navegação</SheetTitle>
+                  <div className="flex h-16 items-center gap-3 border-b border-sidebar-border px-5">
+                    <img src={logoQualiHub} alt="QualiHub" className="h-9 w-9" />
+                    <img src={logoBranca} alt="Frasle Mobility" className="h-[15px] w-auto" />
+                  </div>
+                  <NavLista expandido aoNavegar={() => setMenuMobile(false)} />
+                </SheetContent>
+              </Sheet>
+            )}
             <PageTitle />
             <div className="flex-1" />
             <div className="tv-hide flex shrink-0 items-center gap-1 sm:gap-2">
               {!selecting && (
-                <div className="flex items-center">
+                <div className="hidden sm:flex items-center">
                   <Button
                     size="sm"
                     variant="outline"
@@ -294,6 +324,7 @@ const { dark, mounted, toggle: toggleTheme } = useTheme();  const [hover, setHov
                 </div>
               )}
               <QualityHeaderIntelligence isFetching={q.isFetching} fetchedAt={q.data?.fetchedAt} />
+              <div className="toolbar">
               <Button
                 size="sm"
                 variant={filtersOpen ? "secondary" : "ghost"}
@@ -303,7 +334,7 @@ const { dark, mounted, toggle: toggleTheme } = useTheme();  const [hover, setHov
                 aria-controls="dashboard-filters"
               >
                 <Filter className="h-4 w-4" />
-                <span className="hidden md:inline ml-1">Filtros</span>
+                <span className="hidden lg:inline ml-1">Filtros</span>
                 {activeFilterCount > 0 && (
                   <Badge
                     variant="secondary"
@@ -321,27 +352,29 @@ const { dark, mounted, toggle: toggleTheme } = useTheme();  const [hover, setHov
                 title="Ler a planilha agora"
               >
                 <RefreshCw className={cn("h-4 w-4", (refreshing || q.isFetching) && "animate-spin")} />
-                <span className="hidden md:inline ml-1">Atualizar</span>
+                <span className="hidden xl:inline ml-1">Atualizar</span>
               </Button>
               <Button size="sm" variant="ghost" onClick={toggleTheme} title="Alternar tema">
                 {mounted && dark ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
-                <span className="hidden md:inline ml-1">
+                <span className="hidden xl:inline ml-1">
                   {mounted && dark ? "Claro" : "Escuro"}
                 </span>
               </Button>
+              </div>
               <Button
                 size="sm"
                 variant={tv ? "default" : "outline"}
                 onClick={toggleTv}
                 title="Modo TV"
+                className="hidden sm:inline-flex"
               >
                 <Tv className="h-4 w-4 md:mr-1" />
                 <span className="hidden md:inline">TV</span>
               </Button>
             </div>
             {tv && (
-              <div className="flex items-center gap-2 text-xs">
-                <span className="tv-pulse inline-block h-2 w-2 rounded-full bg-success" />
+              <div className="flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.16em]">
+                <span className="live-dot" />
                 <span className="text-muted-foreground">ao vivo</span>
               </div>
             )}
@@ -395,10 +428,7 @@ const { dark, mounted, toggle: toggleTheme } = useTheme();  const [hover, setHov
 
         </header>
 
-        <main
-          className={cn("flex-1 p-4 md:p-6", tv && "tv-fade")}
-          key={tv ? location.pathname : undefined}
-        >
+        <main className={cn("mx-auto w-full max-w-[2160px] flex-1 p-4 md:p-6 xl:px-8", tv && "tv-fade")}>
           {q.isError && (
             <div className="rounded-lg border border-destructive/40 bg-destructive/10 text-destructive p-4 mb-4">
               <div className="font-semibold mb-1">Erro ao carregar a planilha</div>
@@ -410,7 +440,9 @@ const { dark, mounted, toggle: toggleTheme } = useTheme();  const [hover, setHov
           >
             <CompareBanner />
             {location.pathname === "/organograma" || q.data ? (
-              <Outlet />
+              <div key={location.pathname} className="page-enter">
+                <Outlet />
+              </div>
             ) : q.isLoading ? (
               <LoadingState />
             ) : null}
@@ -450,12 +482,18 @@ const subtitles: Record<string, string> = {
     "/atualizar": "Atualizar dados",
     "/templates": "Biblioteca de Templates",
   };
+  const grupo = isSupplier ? "Gestão da Qualidade" : (n?.group ?? "QualiHub");
   return (
-    <div className="min-w-0 max-w-24 flex flex-col leading-tight sm:max-w-none">
-      <h1 className="truncate text-sm font-display font-semibold tracking-tight md:text-xl">
+    <div className="min-w-0 max-w-40 flex flex-col leading-tight sm:max-w-none">
+      <div className="crumbs mb-1 hidden md:flex">
+        <span>{grupo}</span>
+        <ChevronRight className="h-3 w-3 opacity-50" />
+        <i />
+      </div>
+      <h1 className="truncate text-[15px] font-display font-bold tracking-tight md:text-[22px]">
         {isSupplier ? "Fornecedor 360°" : (labels[loc.pathname] ?? n?.label ?? "QualiHub")}
       </h1>
-      <span className="hidden md:inline text-[11px] text-muted-foreground">
+      <span className="hidden md:inline mt-0.5 text-[12px] text-muted-foreground">
         {isSupplier
           ? "Análise completa de desempenho e risco"
           : (subtitles[loc.pathname] ?? "Gestão da Qualidade de Fornecedores")}
@@ -745,10 +783,23 @@ function CompareBanner() {
 
 function LoadingState() {
   return (
-    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-      {Array.from({ length: 8 }).map((_, i) => (
-        <div key={i} className="h-28 rounded-xl bg-muted animate-pulse" />
-      ))}
+    <div className="space-y-5">
+      <div className="surface flex items-center gap-4 p-5">
+        <img src={logoQualiHub} alt="" className="h-11 w-11 animate-pulse" />
+        <div className="min-w-0 flex-1">
+          <div className="t-label">Sincronizando com a planilha mestre</div>
+          <div className="scanline mt-3 max-w-md" />
+        </div>
+      </div>
+      <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6">
+        {Array.from({ length: 6 }).map((_, i) => (
+          <div key={i} className="skeleton-shimmer h-36 rounded-[var(--radius-xl)] border border-border" />
+        ))}
+      </div>
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
+        <div className="skeleton-shimmer h-72 rounded-[var(--radius-xl)] border border-border lg:col-span-2" />
+        <div className="skeleton-shimmer h-72 rounded-[var(--radius-xl)] border border-border" />
+      </div>
     </div>
   );
 }

@@ -410,10 +410,12 @@ const metaNC = 2.0;
           },
         }}
       >
-      <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3">
+      <div className="grid grid-cols-2 gap-3 md:grid-cols-4 2xl:grid-cols-8">
         <KpiCard
+          destaque
+          className="col-span-2"
           label="IDF Global"
-          value={`${idfGlobal}%`}
+          value={`${idfGlobal.toLocaleString("pt-BR")}%`}
           hint="Aprovados / Total"
           tone="success"
           icon={<TrendingUp className="h-4 w-4" />}
@@ -421,7 +423,7 @@ const metaNC = 2.0;
           onClick={() => setDrilldown("idf")}
           actionLabel="Por quê?"
         />
-        <PpmCard idf={idf} previous={previous?.idf} onClick={() => setDrilldown("ppm")} />
+        <PpmCard destaque className="col-span-2" idf={idf} previous={previous?.idf} onClick={() => setDrilldown("ppm")} />
         <KpiCard
           label="Inspeções"
           value={totalInsp}
