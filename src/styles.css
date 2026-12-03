@@ -672,8 +672,6 @@ a[href*="lovable.dev"] {
       color-mix(in oklab, var(--card) 92%, transparent),
       color-mix(in oklab, var(--card) 70%, transparent)
     );
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
   border-top: 1px solid color-mix(in oklab, var(--border) 70%, transparent);
 }
 
@@ -690,8 +688,6 @@ a[href*="lovable.dev"] {
       color-mix(in oklab, var(--card) 94%, transparent),
       color-mix(in oklab, var(--card) 78%, transparent)
     );
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
   border-top: 1px solid color-mix(in oklab, var(--border) 60%, transparent);
   border-bottom: 1px solid color-mix(in oklab, var(--border) 40%, transparent);
   font-size: 0.8125rem;
@@ -752,7 +748,6 @@ a[href*="lovable.dev"] {
   border-radius: 12px;
   border: 1px solid color-mix(in oklab, var(--border) 80%, transparent);
   background: color-mix(in oklab, var(--card) 65%, transparent);
-  backdrop-filter: blur(6px);
   font-size: 0.8125rem;
   color: var(--foreground);
   transition: border-color .18s ease, box-shadow .18s ease, transform .18s ease, background-color .18s ease;
@@ -921,9 +916,8 @@ a[href*="lovable.dev"] {
 
 /* Barra superior */
 .topbar {
-  background: color-mix(in oklab, var(--color-background) 82%, transparent);
-  backdrop-filter: saturate(1.4) blur(16px);
-  -webkit-backdrop-filter: saturate(1.4) blur(16px);
+  /* fundo sólido: sem backdrop-filter (o desfoque era recalculado a cada rolagem) */
+  background: color-mix(in oklab, var(--color-background) 96%, var(--color-card));
 }
 .toolbar {
   display: inline-flex;

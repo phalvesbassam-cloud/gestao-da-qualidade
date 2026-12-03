@@ -6,10 +6,10 @@
 
 import { useRef, type CSSProperties, type ReactNode } from "react";
 import { Veiculo, estadoInicial, type EstadoVeiculo } from "./veiculo";
-import { EXPERIENCIA, type Midia } from "@/lib/experiencia/conteudo";
+import { Laboratorio, estadoLabInicial, type EstadoLab } from "./laboratorio";
+import { CenaRecebimento, CenaLiberacao } from "./cenas-logistica";
+import { EXPERIENCIA, numeroDo, type Midia } from "@/lib/experiencia/conteudo";
 import logoBranca from "@/assets/templates/logo-frasle-branca.png";
-import amortecedorHaste from "@/assets/experiencia/amortecedor-haste.webp";
-import amortecedorCorpo from "@/assets/experiencia/amortecedor-corpo.webp";
 import buchaImg from "@/assets/experiencia/bucha.webp";
 
 export type Integrante = { id: string; nome: string; cargo: string; foto: string };
@@ -135,22 +135,22 @@ export function CenaAbertura() {
       <div className="xp-abs x1-kicker" style={{ left: 150, top: 214 }}>
         <L className="xp-kicker">{EXPERIENCIA.marca.empresa} · {EXPERIENCIA.marca.area}</L>
       </div>
-      <h1 className="xp-abs xp-h x1-b1" style={{ left: 142, top: 300 }}>
-        <L style={{ fontSize: 190 }}>{c.linha1[0]}</L>
-        <L className="xp-serif" style={{ fontSize: 112, marginTop: 6, marginLeft: 8 }}>
+      <h1 className="xp-abs xp-h x1-b1" style={{ left: 146, top: 318 }}>
+        <L style={{ fontSize: 100 }}>{c.linha1[0]}</L>
+        <L className="xp-serif" style={{ fontSize: 84, marginTop: 10, marginLeft: 4 }}>
           {c.linha1[1]}
         </L>
       </h1>
-      <h1 className="xp-abs xp-h x1-b2" style={{ left: 142, top: 300 }}>
-        <L style={{ fontSize: 190 }}>
+      <h1 className="xp-abs xp-h x1-b2" style={{ left: 146, top: 318 }}>
+        <L style={{ fontSize: 100 }}>
           <span className="x1-oco xp-oco" style={{ display: "inline-block" }}>{c.linha2[0]}</span>
         </L>
-        <L className="xp-serif xp-red" style={{ fontSize: 112, marginTop: 6, marginLeft: 8 }}>
+        <L className="xp-serif xp-red" style={{ fontSize: 84, marginTop: 10, marginLeft: 4 }}>
           {c.linha2[1]}
         </L>
       </h1>
-      <div className="xp-abs x1-sub" style={{ left: 152, top: 676, width: 700 }}>
-        <L className="xp-p" style={{ fontSize: 28 }}>{c.subtitulo}</L>
+      <div className="xp-abs x1-sub" style={{ left: 152, top: 560, width: 640 }}>
+        <L className="xp-p" style={{ fontSize: 26 }}>{c.subtitulo}</L>
       </div>
       <div className="xp-abs x1-assina" style={{ left: 152, top: 900, display: "flex", alignItems: "center", gap: 28 }}>
         <img src={logoBranca} alt="Fras-le Mobility" style={{ height: 38, width: "auto", opacity: 0.92 }} />
@@ -166,166 +166,25 @@ export function CenaAbertura() {
 // ─────────────────────────────────────────────────────────────────────────────
 // CENA 02 — PERFORMANCE: máquina servo-hidráulica de ensaio com amortecedor
 // ─────────────────────────────────────────────────────────────────────────────
-function Maquina() {
+/** Leitura ampliada do software (o que aparece na tela da Starrett). */
+function LeituraCarga() {
   return (
-    <svg className="xp-svg" viewBox="0 0 1920 1080">
-      <defs>
-        <linearGradient id="x2-cromo" x1="0" x2="1">
-          <stop offset="0" stopColor="#2b2c30" />
-          <stop offset="0.22" stopColor="#c9ccd1" />
-          <stop offset="0.34" stopColor="#ffffff" />
-          <stop offset="0.52" stopColor="#8d9096" />
-          <stop offset="0.8" stopColor="#25262a" />
-          <stop offset="1" stopColor="#5f6267" />
-        </linearGradient>
-        <linearGradient id="x2-aco" x1="0" x2="1">
-          <stop offset="0" stopColor="#141518" />
-          <stop offset="0.28" stopColor="#5d6066" />
-          <stop offset="0.42" stopColor="#a6a9af" />
-          <stop offset="0.66" stopColor="#3c3e43" />
-          <stop offset="1" stopColor="#111214" />
-        </linearGradient>
-        <linearGradient id="x2-preto" x1="0" x2="1">
-          <stop offset="0" stopColor="#040405" />
-          <stop offset="0.26" stopColor="#26272b" />
-          <stop offset="0.38" stopColor="#6a6c71" />
-          <stop offset="0.47" stopColor="#2a2b2f" />
-          <stop offset="0.8" stopColor="#0c0c0e" />
-          <stop offset="1" stopColor="#1d1e21" />
-        </linearGradient>
-        <linearGradient id="x2-graf" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#4a4c52" />
-          <stop offset="0.12" stopColor="#2c2d32" />
-          <stop offset="1" stopColor="#141518" />
-        </linearGradient>
-        <linearGradient id="x2-parede" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#060607" />
-          <stop offset="0.7" stopColor="#101114" />
-          <stop offset="1" stopColor="#0a0a0c" />
-        </linearGradient>
-        <linearGradient id="x2-chao" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#1a1b1f" />
-          <stop offset="1" stopColor="#040405" />
-        </linearGradient>
-        <linearGradient id="x2-cone" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="rgba(255,255,255,.16)" />
-          <stop offset="1" stopColor="rgba(255,255,255,0)" />
-        </linearGradient>
-        <radialGradient id="x2-poça" cx="0.5" cy="0.5" r="0.5">
-          <stop offset="0" stopColor="rgba(255,255,255,.14)" />
-          <stop offset="1" stopColor="rgba(255,255,255,0)" />
-        </radialGradient>
-      </defs>
-
-      {/* Ambiente do laboratório */}
-      <rect x={-800} y={-400} width={3520} height={1350} fill="url(#x2-parede)" />
-      {Array.from({ length: 22 }, (_, i) => (
-        <line key={i} x1={-560 + i * 160} y1={-400} x2={-560 + i * 160} y2={950} stroke="rgba(255,255,255,.025)" strokeWidth={2} />
-      ))}
-      <rect x={-800} y={950} width={3520} height={600} fill="url(#x2-chao)" />
-      {Array.from({ length: 14 }, (_, i) => (
-        <line key={`c${i}`} x1={1240} y1={950} x2={-1600 + i * 400} y2={1500} stroke="rgba(255,255,255,.03)" strokeWidth={1.5} />
-      ))}
-      <polygon points="1150,-400 1330,-400 1640,950 840,950" fill="url(#x2-cone)" className="x2-cone" />
-      <ellipse cx={1240} cy={965} rx={520} ry={46} fill="url(#x2-poça)" />
-
-      {/* Armário de controle (direita) */}
-      <g opacity={0.9}>
-        <rect x={1660} y={330} width={260} height={620} fill="#0d0e10" stroke="#1d1e22" strokeWidth={3} />
-        <rect x={1690} y={370} width={200} height={130} fill="#07080a" stroke="#24262a" />
-        <rect x={1696} y={376} width={188} height={118} fill="rgba(90,140,255,.07)" />
-        {[0, 1, 2, 3, 4].map((i) => (
-          <circle key={i} cx={1702 + i * 22} cy={540} r={4} fill={i === 1 ? "#ec1c24" : i === 3 ? "#f59e0b" : "#1f9d55"} className={i === 1 ? "x2-led" : undefined} />
+    <div className="xp-abs x2-leitura" style={{ left: 152, top: 640, width: 560 }}>
+      <div style={{ border: "1px solid rgba(243,242,238,.18)", borderRadius: 14, background: "rgba(8,8,10,.7)", padding: "22px 26px" }}>
+        <div className="xp-mono" style={{ fontSize: 12, color: "rgba(243,242,238,.6)" }}>Software Starrett · leitura de carga</div>
+        {["F1", "F2", "F3"].map((f) => (
+          <div key={f} style={{ display: "flex", alignItems: "baseline", justifyContent: "space-between", marginTop: 12, borderTop: "1px solid rgba(243,242,238,.1)", paddingTop: 10 }}>
+            <span className="xp-h" style={{ fontSize: 40 }}>{f}</span>
+            <span className={`xp-mono x2-valor x2-valor-${f}`} style={{ fontSize: 30, letterSpacing: ".08em", color: "#f3f2ee" }}>
+              — — —
+            </span>
+          </div>
         ))}
-        <rect x={1690} y={580} width={200} height={4} fill="#1d1e22" />
-        <rect x={1690} y={600} width={200} height={4} fill="#1d1e22" />
-      </g>
-
-      {/* Mangueiras hidráulicas */}
-      <path d="M 1300 975 C 1420 990, 1460 1040, 1600 1030 S 1800 980, 2100 1000" stroke="#050506" strokeWidth={18} fill="none" />
-      <path d="M 1300 975 C 1420 990, 1460 1040, 1600 1030 S 1800 980, 2100 1000" stroke="rgba(255,255,255,.12)" strokeWidth={2} fill="none" transform="translate(0,-6)" />
-      <path d="M 1180 985 C 1060 1010, 980 1060, 760 1050 S 400 1010, -200 1030" stroke="#050506" strokeWidth={16} fill="none" />
-      <path d="M 1180 985 C 1060 1010, 980 1060, 760 1050 S 400 1010, -200 1030" stroke="rgba(255,255,255,.1)" strokeWidth={2} fill="none" transform="translate(0,-6)" />
-
-      {/* Colunas */}
-      <rect x={1010} y={60} width={52} height={830} fill="url(#x2-cromo)" />
-      <rect x={1418} y={60} width={52} height={830} fill="url(#x2-cromo)" />
-      {/* Travessão superior */}
-      <rect x={960} y={150} width={560} height={112} rx={4} fill="url(#x2-graf)" />
-      <rect x={960} y={150} width={560} height={2} fill="rgba(255,255,255,.35)" />
-      <rect x={960} y={246} width={560} height={5} fill="#ec1c24" />
-      <rect x={994} y={136} width={84} height={140} rx={6} fill="url(#x2-aco)" />
-      <rect x={1402} y={136} width={84} height={140} rx={6} fill="url(#x2-aco)" />
-      {[994, 1402].map((x) =>
-        [150, 190, 230].map((y) => <rect key={`${x}-${y}`} x={x} y={y} width={84} height={3} fill="rgba(0,0,0,.45)" />),
-      )}
-      {/* Célula de carga */}
-      <rect x={1188} y={262} width={104} height={70} rx={10} fill="url(#x2-aco)" />
-      <rect x={1188} y={282} width={104} height={3} fill="rgba(0,0,0,.5)" />
-      <rect x={1188} y={308} width={104} height={3} fill="rgba(0,0,0,.5)" />
-      <rect x={1292} y={286} width={26} height={22} rx={3} fill="#1b1c1f" />
-      <path d="M 1318 297 C 1360 297, 1370 240, 1430 210" stroke="#0a0a0b" strokeWidth={6} fill="none" />
-      {/* Amortecedor real (foto): haste fixa em cima, corpo sobe e desce */}
-      <rect x={1233} y={460} width={14} height={110} fill="url(#x2-cromo)" />
-      <image href={amortecedorHaste} x={1222.2} y={312.1} width={34.6} height={170.4} />
-      {/* Garfo superior */}
-      <rect x={1204} y={318} width={72} height={30} rx={4} fill="url(#x2-aco)" />
-      <g className="x2-movel">
-        <rect x={1226} y={790} width={28} height={180} fill="url(#x2-cromo)" />
-        <image href={amortecedorCorpo} x={1167.9} y={472.6} width={143.2} height={333.3} />
-        <rect x={1194} y={792} width={92} height={40} rx={6} fill="url(#x2-aco)" />
-        <circle cx={1206} cy={812} r={5} fill="#0a0a0b" />
-        <circle cx={1274} cy={812} r={5} fill="#0a0a0b" />
-      </g>
-
-      {/* Atuador hidráulico + base */}
-      <rect x={1150} y={884} width={180} height={22} rx={4} fill="url(#x2-aco)" />
-      <rect x={1168} y={900} width={144} height={110} fill="url(#x2-aco)" />
-      <rect x={880} y={880} width={720} height={72} fill="url(#x2-graf)" />
-      <rect x={880} y={880} width={720} height={2} fill="rgba(255,255,255,.3)" />
-      <rect x={880} y={944} width={720} height={8} fill="#060607" />
-    </svg>
-  );
-}
-
-function HudMaquina() {
-  const traco = "rgba(243,242,238,.55)";
-  return (
-    <svg className="xp-svg x2-hud" viewBox="0 0 1920 1080">
-      {/* Cantoneiras de enquadramento do amortecedor */}
-      <g className="x2-mira" stroke="#ec1c24" strokeWidth={2} fill="none">
-        <path d="M 1150 470 h 26 M 1150 470 v 26" />
-        <path d="M 1330 470 h -26 M 1330 470 v 26" />
-        <path d="M 1150 870 h 26 M 1150 870 v -26" />
-        <path d="M 1330 870 h -26 M 1330 870 v -26" />
-      </g>
-      {/* Régua de curso */}
-      <g className="x2-regua" stroke={traco} strokeWidth={1.2}>
-        <line x1={1120} y1={430} x2={1120} y2={600} />
-        {Array.from({ length: 18 }, (_, i) => (
-          <line key={i} x1={1120} y1={430 + i * 10} x2={i % 5 === 0 ? 1104 : 1112} y2={430 + i * 10} />
-        ))}
-        <path className="x2-indic" d="M 1124 515 l 14 -7 v 14 z" fill="#ec1c24" stroke="none" />
-      </g>
-      {/* Chamadas */}
-      <g className="x2-chamadas" fontFamily="JetBrains Mono, monospace" fontSize={14} letterSpacing={4} fill="rgba(243,242,238,.75)">
-        <g className="x2-cham">
-          <path d="M 1300 297 L 1350 250 L 1560 250" stroke={traco} fill="none" pathLength={1} className="x2-cham-l" />
-          <circle cx={1300} cy={297} r={4} fill="#ec1c24" />
-          <text x={1566} y={255}>CÉLULA DE CARGA</text>
-        </g>
-        <g className="x2-cham">
-          <path d="M 1300 660 L 1350 610 L 1560 610" stroke={traco} fill="none" pathLength={1} className="x2-cham-l" />
-          <circle cx={1300} cy={660} r={4} fill="#ec1c24" />
-          <text x={1566} y={615}>AMORTECEDOR EM ENSAIO</text>
-        </g>
-        <g className="x2-cham">
-          <path d="M 1320 960 L 1370 910 L 1560 910" stroke={traco} fill="none" pathLength={1} className="x2-cham-l" />
-          <circle cx={1320} cy={960} r={4} fill="#ec1c24" />
-          <text x={1566} y={915}>ATUADOR</text>
-        </g>
-      </g>
-    </svg>
+        <div className="xp-mono x2-leitura-status" style={{ marginTop: 18, fontSize: 12, color: "#f0b44c" }}>
+          ● Calculando carga…
+        </div>
+      </div>
+    </div>
   );
 }
 
@@ -358,29 +217,21 @@ function Osciloscopio() {
 
 export function CenaPerformance() {
   const c = C.performance;
+  const estado = useRef<EstadoLab>(estadoLabInicial());
   return (
     <section className="xp-cena" data-cena="performance">
-      <div className="xp-sangria" style={{ background: "#050506" }} />
-      <div className="xp-cam x2-cam" style={{ transformOrigin: "1240px 640px" }}>
-        <Maquina />
-        <HudMaquina />
+      <div className="xp-sangria" style={{ background: "radial-gradient(ellipse 70% 80% at 68% 45%, #121318 0%, #070708 60%, #040405 100%)" }} />
+      {/* Laboratório 3D: Pronello (ensaio de performance) e Starrett (cargas F1/F2/F3) */}
+      <div className="xp-abs x2-lab" ref={(el) => { if (el) (el as unknown as { __lab?: EstadoLab }).__lab = estado.current; }} style={{ inset: 0 }}>
+        <Laboratorio estado={estado.current} />
       </div>
-      {(c.fotos[0] || c.video) && (
-        <div className="xp-abs x2-plano" style={{ inset: 0, opacity: 0 }}>
-          {c.video ? (
-            <video className="xp-foto x2-video" src={c.video} muted playsInline loop preload="metadata" />
-          ) : (
-            c.fotos[0] && <Foto m={c.fotos[0]} className="xp-foto x2-foto" />
-          )}
-          <div className="xp-abs" style={{ inset: 0, background: "linear-gradient(90deg, rgba(0,0,0,.85), rgba(0,0,0,.15) 60%)" }} />
-        </div>
-      )}
       <div
         className="xp-abs"
-        style={{ inset: 0, background: "linear-gradient(90deg, rgba(3,3,4,.92) 0%, rgba(3,3,4,.55) 32%, transparent 52%)" }}
+        style={{ inset: 0, background: "linear-gradient(90deg, rgba(3,3,4,.92) 0%, rgba(3,3,4,.55) 32%, transparent 52%)", pointerEvents: "none" }}
       />
+      {/* Momento 1 — Pronello */}
       <div className="xp-abs x2-kicker" style={{ left: 150, top: 168 }}>
-        <L className="xp-kicker">02 — {c.rotulo}</L>
+        <L className="xp-kicker">{numeroDo("performance")} — {c.rotulo}</L>
       </div>
       <h2 className="xp-abs xp-h x2-tit" style={{ left: 144, top: 244 }}>
         <L style={{ fontSize: 112 }}>{c.titulo.split(" ")[0]}</L>
@@ -395,6 +246,20 @@ export function CenaPerformance() {
         <L className="xp-p" style={{ fontSize: 24 }}>{c.texto}</L>
       </div>
       <Osciloscopio />
+      {/* Momento 2 — Starrett: cargas F1, F2 e F3 */}
+      <div className="xp-abs x2b-kicker" style={{ left: 150, top: 168 }}>
+        <L className="xp-kicker">{c.carga.rotulo}</L>
+      </div>
+      <h2 className="xp-abs xp-h x2b-tit" style={{ left: 144, top: 240 }}>
+        <L style={{ fontSize: 116 }}>{c.carga.titulo}</L>
+      </h2>
+      <div className="xp-abs x2b-frase" style={{ left: 152, top: 430, width: 760 }}>
+        <L className="xp-h2" style={{ fontSize: 30, lineHeight: 1.18 }}>{c.carga.frase}</L>
+      </div>
+      <div className="xp-abs x2b-texto" style={{ left: 152, top: 540, width: 620 }}>
+        <L className="xp-p" style={{ fontSize: 22 }}>{c.carga.texto}</L>
+      </div>
+      <LeituraCarga />
     </section>
   );
 }
@@ -618,7 +483,7 @@ export function CenaPrecisao() {
       )}
       <div className="xp-abs" style={{ inset: 0, background: "linear-gradient(180deg, rgba(3,3,4,.9) 0%, rgba(3,3,4,.4) 24%, transparent 36%)" }} />
       <div className="xp-abs x3-kicker" style={{ left: 150, top: 96 }}>
-        <L className="xp-kicker">03 — {c.rotulo}</L>
+        <L className="xp-kicker">{numeroDo("precisao")} — {c.rotulo}</L>
       </div>
       <h2 className="xp-abs xp-h x3-tit" style={{ left: 144, top: 150, whiteSpace: "nowrap" }}>
         <L style={{ fontSize: 66 }}>{c.titulo[0]}</L>
@@ -637,6 +502,65 @@ export function CenaPrecisao() {
 // ─────────────────────────────────────────────────────────────────────────────
 // CENA 04 — INTELIGÊNCIA: travelling lateral por quatro momentos do trabalho
 // ─────────────────────────────────────────────────────────────────────────────
+/** Planilha (Excel) sendo trabalhada pelos analistas — valores desfocados, sem dados inventados. */
+function MonitorExcel() {
+  const cols = ["Data", "Fornecedor", "SKU", "Qtd.", "Inspetor", "Status", "Obs."];
+  return (
+    <div className="xp-abs" style={{ inset: 0, background: "#f3f3f3", fontFamily: "Segoe UI, Arial, sans-serif", color: "#1f1f1f" }}>
+      <div style={{ height: 34, background: "#1f6e43", color: "#fff", display: "flex", alignItems: "center", gap: 14, padding: "0 14px", fontSize: 13 }}>
+        <b style={{ background: "#fff", color: "#1f6e43", borderRadius: 4, padding: "1px 6px", fontSize: 12 }}>X</b>
+        <span>Controle de Inspeções — Qualidade.xlsx</span>
+      </div>
+      <div style={{ display: "flex", gap: 18, padding: "6px 14px", fontSize: 12, background: "#fff", borderBottom: "1px solid #ddd" }}>
+        {["Arquivo", "Página Inicial", "Inserir", "Fórmulas", "Dados", "Revisão"].map((a, i) => (
+          <span key={a} style={{ color: i === 3 ? "#1f6e43" : "#444", fontWeight: i === 3 ? 700 : 400, borderBottom: i === 3 ? "2px solid #1f6e43" : undefined }}>{a}</span>
+        ))}
+      </div>
+      <div style={{ display: "flex", alignItems: "center", gap: 10, padding: "6px 10px", background: "#fff", borderBottom: "1px solid #ddd", fontSize: 13 }}>
+        <span style={{ border: "1px solid #ccc", padding: "1px 10px", fontSize: 12 }}>G3</span>
+        <i style={{ color: "#777", fontStyle: "normal" }}>fx</i>
+        <span className="x4-xl-formula" style={{ fontFamily: "Consolas, monospace", whiteSpace: "nowrap", overflow: "hidden", display: "inline-block", maxWidth: 520 }}>
+          =CONT.SES(F:F;&quot;Aprovado&quot;;B:B;B3)
+        </span>
+      </div>
+      <div style={{ position: "relative", display: "grid", gridTemplateColumns: `34px repeat(${cols.length}, 1fr) 210px`, fontSize: 12 }}>
+        <div style={{ background: "#e9e9e9", borderRight: "1px solid #d4d4d4", borderBottom: "1px solid #d4d4d4", height: 22 }} />
+        {[...cols, ""].map((_, i) => (
+          <div key={i} style={{ background: "#e9e9e9", borderRight: "1px solid #d4d4d4", borderBottom: "1px solid #d4d4d4", textAlign: "center", color: "#555", height: 22, lineHeight: "22px" }}>
+            {String.fromCharCode(65 + i)}
+          </div>
+        ))}
+        {Array.from({ length: 15 }, (_, r) => (
+          <div key={r} className={r === 0 ? undefined : "x4-xl-linha"} style={{ display: "contents" }}>
+            <div style={{ background: "#e9e9e9", borderRight: "1px solid #d4d4d4", borderBottom: "1px solid #e2e2e2", textAlign: "center", color: "#555", height: 24, lineHeight: "24px" }}>{r + 1}</div>
+            {cols.map((col, ci) => (
+              <div key={col} style={{ background: r === 0 ? "#dbe9df" : "#fff", borderRight: "1px solid #e2e2e2", borderBottom: "1px solid #e2e2e2", height: 24, padding: "0 6px", display: "flex", alignItems: "center", fontWeight: r === 0 ? 700 : 400 }}>
+                {r === 0 ? (
+                  col
+                ) : col === "Status" ? (
+                  <span style={{ width: 46, height: 10, borderRadius: 3, background: r % 7 === 3 ? "#e8a3a3" : r % 5 === 2 ? "#f1d38c" : "#a9d8b6" }} />
+                ) : (
+                  <span style={{ width: `${40 + ((r * 7 + ci * 13) % 45)}%`, height: 7, borderRadius: 2, background: "#c9c9c9", filter: "blur(.6px)" }} />
+                )}
+              </div>
+            ))}
+            <div style={{ background: "#fff", borderBottom: "1px solid #f0f0f0" }} />
+          </div>
+        ))}
+        <div className="x4-xl-cursor" style={{ position: "absolute", left: 34, top: 22 + 24 * 2, width: `calc((100% - 244px) / ${cols.length})`, height: 24, border: "2px solid #1f6e43", boxShadow: "0 0 0 1px #fff inset", pointerEvents: "none" }} />
+        <div className="x4-xl-grafico" style={{ position: "absolute", right: 12, top: 40, width: 186, height: 200, background: "#fff", border: "1px solid #ccc", boxShadow: "0 6px 16px rgba(0,0,0,.12)", padding: 10 }}>
+          <div style={{ fontSize: 10, fontWeight: 700, color: "#333" }}>Aprovados × Reprovados</div>
+          <div style={{ display: "flex", alignItems: "flex-end", gap: 8, height: 150, marginTop: 10, borderBottom: "1px solid #bbb" }}>
+            {[70, 22, 82, 14, 64, 26].map((h, i) => (
+              <span key={i} className="x4-xl-barra" style={{ flex: 1, height: `${h}%`, background: i % 2 ? "#d9534f" : "#1f6e43", transformOrigin: "bottom" }} />
+            ))}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 const KPIS_UI = [
   { r: "IDF GLOBAL", c: "#22c55e" },
   { r: "PPM", c: "#a78bfa" },
@@ -650,8 +574,16 @@ function MonitorCommandCenter() {
   const oficiais = EXPERIENCIA.indicadores;
   return (
     <div className="xp-ui">
-      <span className="xp-ui-chip">QUALIHUB · QUALITY INTELLIGENCE PLATFORM</span>
-      <div className="xp-ui-tit">QUALITY COMMAND CENTER</div>
+      <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
+        <div>
+          <span className="xp-ui-chip">QUALIHUB · QUALITY INTELLIGENCE PLATFORM</span>
+          <div className="xp-ui-tit">QUALITY COMMAND CENTER</div>
+        </div>
+        <svg viewBox="0 0 80 80" width={76} height={76} className="x4-gauge">
+          <circle cx={40} cy={40} r={30} fill="none" stroke="rgba(255,255,255,.1)" strokeWidth={7} strokeDasharray="126 189" transform="rotate(150 40 40)" strokeLinecap="round" />
+          <circle className="x4-gauge-arco" cx={40} cy={40} r={30} fill="none" stroke="#22c55e" strokeWidth={7} strokeDasharray="120 189" transform="rotate(150 40 40)" strokeLinecap="round" />
+        </svg>
+      </div>
       <div style={{ fontSize: 12, color: "rgba(255,255,255,.55)", marginTop: 2 }}>Central de Inteligência da Qualidade</div>
       <div className="xp-ui-kpis">
         {KPIS_UI.map((k, i) => {
@@ -718,9 +650,22 @@ export function CenaInteligencia() {
     <section className="xp-cena" data-cena="inteligencia">
       <div className="xp-sangria" style={{ background: "radial-gradient(ellipse 60% 50% at 60% 40%, #10131a, #050506 70%)" }} />
       <div className="xp-cam x4-cam" style={{ transformOrigin: "960px 540px" }}>
-        <div className="xp-abs x4-trilho" style={{ left: 0, top: 0, width: 7680, height: 1080 }}>
-          {/* Momento 1 — Indicadores */}
+        <div className="xp-abs x4-trilho" style={{ left: 0, top: 0, width: 9600, height: 1080 }}>
+          {/* Momento 1 — Planilhas (Excel) */}
           <div className="xp-abs" style={{ left: 0, top: 0, width: 1920, height: 1080, perspective: 1800 }}>
+            <div className="xp-abs" style={{ left: 640, top: 820, width: 1400, height: 400, background: "radial-gradient(ellipse at 50% 0%, rgba(80,200,120,.12), transparent 70%)" }} />
+            <div className="xp-tela x4-excel" style={{ left: 860, top: 150, width: 960, height: 600, transform: "rotateY(-17deg) rotateX(3deg)", transformOrigin: "100% 50%" }}>
+              <MonitorExcel />
+            </div>
+            <div className="xp-abs" style={{ left: 1290, top: 760, width: 110, height: 90, background: "linear-gradient(90deg,#0c0d0f,#2a2b2f,#0c0d0f)" }} />
+            <div className="xp-abs" style={{ left: 1170, top: 840, width: 360, height: 16, borderRadius: 4, background: "#16171a" }} />
+            <div className="xp-abs" style={{ left: 980, top: 930, width: 620, height: 40, borderRadius: 8, background: "#0b0b0d", boxShadow: "0 -2px 0 rgba(120,220,150,.2)" }} />
+            <svg className="xp-svg" viewBox="0 0 1920 1080">
+              <Silhueta x={830} y={590} escala={0.95} />
+            </svg>
+          </div>
+          {/* Momento 2 — Gestão da Qualidade (QualiHub) */}
+          <div className="xp-abs" style={{ left: 1920, top: 0, width: 1920, height: 1080, perspective: 1800 }}>
             <div className="xp-abs" style={{ left: 640, top: 820, width: 1400, height: 400, background: "radial-gradient(ellipse at 50% 0%, rgba(120,150,255,.12), transparent 70%)" }} />
             <div className="xp-tela x4-tela" style={{ left: 860, top: 150, width: 960, height: 600, transform: "rotateY(-17deg) rotateX(3deg)", transformOrigin: "100% 50%" }}>
               <MonitorCommandCenter />
@@ -729,11 +674,11 @@ export function CenaInteligencia() {
             <div className="xp-abs" style={{ left: 1170, top: 840, width: 360, height: 16, borderRadius: 4, background: "#16171a" }} />
             <div className="xp-abs" style={{ left: 980, top: 930, width: 620, height: 40, borderRadius: 8, background: "#0b0b0d", boxShadow: "0 -2px 0 rgba(160,185,255,.18)" }} />
             <svg className="xp-svg" viewBox="0 0 1920 1080">
-              <Silhueta x={560} y={560} escala={1.05} cls="x4-pessoa" />
+              <Silhueta x={830} y={590} escala={0.95} cls="x4-pessoa" />
             </svg>
           </div>
           {/* Momento 2 — Não conformidades */}
-          <div className="xp-abs" style={{ left: 1920, top: 0, width: 1920, height: 1080 }}>
+          <div className="xp-abs" style={{ left: 3840, top: 0, width: 1920, height: 1080 }}>
             <div className="xp-abs" style={{ left: 640, top: 0, width: 1300, height: 1000, background: "radial-gradient(ellipse 50% 50% at 50% 50%, rgba(255,226,190,.16), transparent 70%)" }} />
             {[
               { l: 960, t: 150, r: -9, o: 0.5 },
@@ -787,7 +732,7 @@ export function CenaInteligencia() {
             </div>
           </div>
           {/* Momento 3 — Fornecedores */}
-          <div className="xp-abs" style={{ left: 3840, top: 0, width: 1920, height: 1080, perspective: 1600 }}>
+          <div className="xp-abs" style={{ left: 5760, top: 0, width: 1920, height: 1080, perspective: 1600 }}>
             <div className="xp-tela" style={{ left: 1060, top: 150, width: 780, height: 500, transform: "rotateY(-12deg)", transformOrigin: "100% 50%" }}>
               <div className="xp-abs" style={{ inset: 0, background: "#0b0c0f", padding: 34 }}>
                 <div className="xp-mono" style={{ fontSize: 11, color: "rgba(255,255,255,.55)" }}>ESPECIFICAÇÃO TÉCNICA</div>
@@ -846,7 +791,7 @@ export function CenaInteligencia() {
             </div>
           </div>
           {/* Momento 4 — Gestão */}
-          <div className="xp-abs" style={{ left: 5760, top: 0, width: 1920, height: 1080 }}>
+          <div className="xp-abs" style={{ left: 7680, top: 0, width: 1920, height: 1080 }}>
             <svg className="xp-svg" viewBox="0 0 1920 1080">
               <defs>
                 <radialGradient id="x4-mesa" cx="0.5" cy="0.4" r="0.6">
@@ -880,7 +825,7 @@ export function CenaInteligencia() {
           </div>
         </div>
         {/* Bokeh em primeiro plano (paralaxe) */}
-        <div className="xp-abs x4-bokeh" style={{ left: 0, top: 0, width: 10000, height: 1080, pointerEvents: "none" }}>
+        <div className="xp-abs x4-bokeh" style={{ left: 0, top: 0, width: 14000, height: 1080, pointerEvents: "none" }}>
           {Array.from({ length: 26 }, (_, i) => {
             const s = 80 + ((i * 53) % 160);
             return (
@@ -888,7 +833,7 @@ export function CenaInteligencia() {
                 key={i}
                 style={{
                   position: "absolute",
-                  left: (i * 389) % 10000,
+                  left: (i * 539) % 14000,
                   top: (i * 211) % 1000,
                   width: s,
                   height: s,
@@ -902,15 +847,15 @@ export function CenaInteligencia() {
       </div>
       <div className="xp-abs" style={{ inset: 0, background: "linear-gradient(90deg, rgba(3,3,4,.88), rgba(3,3,4,.2) 42%, transparent 60%)" }} />
       <div className="xp-abs x4-kicker" style={{ left: 150, top: 150 }}>
-        <L className="xp-kicker">04 — {c.rotulo}</L>
+        <L className="xp-kicker">{numeroDo("inteligencia")} — {c.rotulo}</L>
       </div>
-      <h2 className="xp-abs xp-h x4-tit" style={{ left: 144, top: 220, width: 720 }}>
-        <L style={{ fontSize: 66, lineHeight: 0.95 }}>{c.titulo[0]}</L>
-        <L className="xp-serif" style={{ fontSize: 96, marginTop: 6 }}>{c.titulo[1]}</L>
+      <h2 className="xp-abs xp-h x4-tit" style={{ left: 144, top: 250, width: 760 }}>
+        <L style={{ fontSize: 70, lineHeight: 0.95 }}>{c.titulo[0]}</L>
+        <L className="xp-serif" style={{ fontSize: 100, marginTop: 10 }}>{c.titulo[1]}</L>
       </h2>
       {m.map((mo, i) => (
         <div key={mo.rotulo} className={`x4-mom x4-mom-${i}`}>
-          <Legenda n={`0${i + 1}`} rotulo={mo.rotulo} titulo={mo.titulo} texto={mo.texto} left={150} top={560} width={600} />
+          <Legenda n={`0${i + 1}`} rotulo={mo.rotulo} titulo={mo.titulo} texto={mo.texto} left={150} top={300} width={600} />
         </div>
       ))}
     </section>
@@ -935,8 +880,10 @@ export function CenaPessoas({ time }: { time: Integrante[] }) {
   const y0 = (1080 - alt) / 2 - 30;
   return (
     <section className="xp-cena" data-cena="pessoas">
-      <div className="xp-sangria" style={{ background: "#030304" }} />
-      <div className="xp-cam x5-cam" style={{ transformOrigin: "960px 540px" }}>
+      <div className="xp-sangria" style={{ background: "radial-gradient(ellipse 60% 55% at 50% 45%, #2a0507 0%, #0d0203 55%, #040101 100%)" }} />
+      <div className="xp-abs x5-glow" style={{ left: 260, top: 40, width: 1400, height: 1000, borderRadius: "50%", background: "radial-gradient(circle, rgba(236,28,36,.45), rgba(236,28,36,.08) 45%, transparent 70%)", opacity: 0 }} />
+      <div className="xp-abs x5-raios" style={{ inset: -200, background: "repeating-conic-gradient(from 0deg at 50% 50%, rgba(255,255,255,.045) 0deg 3deg, transparent 3deg 14deg)", opacity: 0 }} />
+      <div className="xp-cam x5-cam" style={{ transformOrigin: "960px 540px", perspective: 1100 }}>
         {foto ? (
           <div className="xp-abs x5-foto" style={{ inset: 0, opacity: 0 }}>
             <Foto m={foto} className="xp-foto-fundo" />
@@ -948,7 +895,7 @@ export function CenaPessoas({ time }: { time: Integrante[] }) {
               const col = i % cols;
               const lin = Math.floor(i / cols);
               return (
-                <div key={p.id} className="xp-retrato x5-retrato" style={{ left: x0 + col * (w + gap), top: y0 + lin * (h + gap), width: w, height: h, opacity: 0 }}>
+                <div key={p.id} className="xp-retrato x5-retrato" style={{ left: x0 + col * (w + gap), top: y0 + 30 + lin * (h + gap), width: w, height: h, opacity: 0 }}>
                   {p.foto ? (
                     <>
                       <img src={p.foto} alt={p.nome} decoding="async" draggable={false} />
@@ -957,7 +904,9 @@ export function CenaPessoas({ time }: { time: Integrante[] }) {
                   ) : (
                     <div className="xp-iniciais">{p.nome.split(/\s+/).map((s) => s[0]).slice(0, 2).join("")}</div>
                   )}
-                  <div className="xp-abs" style={{ inset: "auto 0 0 0", padding: "40px 14px 14px", background: "linear-gradient(0deg, rgba(0,0,0,.92), transparent)" }}>
+                  <span className="xp-abs x5-borda" style={{ inset: 0, border: "3px solid #ec1c24", boxShadow: "0 0 40px rgba(236,28,36,.75), inset 0 0 30px rgba(236,28,36,.35)", opacity: 0, zIndex: 2 }} />
+                  <span className="xp-abs" style={{ left: 0, bottom: 0, height: 4, width: "100%", background: "#ec1c24", zIndex: 3 }} />
+                  <div className="xp-abs" style={{ inset: "auto 0 0 0", padding: "40px 14px 16px", background: "linear-gradient(0deg, rgba(0,0,0,.92), transparent)" }}>
                     <div style={{ fontFamily: "var(--xp-display)", fontWeight: 700, fontSize: 17, letterSpacing: "0.04em", textTransform: "uppercase" }}>{p.nome}</div>
                     <div className="xp-mono" style={{ fontSize: 8.5, marginTop: 6, letterSpacing: "0.14em", color: "rgba(243,242,238,.6)", lineHeight: 1.5 }}>{p.cargo}</div>
                   </div>
@@ -969,7 +918,16 @@ export function CenaPessoas({ time }: { time: Integrante[] }) {
         <div className="xp-varredura x5-varre" style={{ left: -700, width: 600 }} />
       </div>
       <div className="xp-abs" style={{ inset: 0, background: "linear-gradient(0deg, rgba(0,0,0,.88) 0%, rgba(0,0,0,.2) 34%, transparent 50%)" }} />
-      <div className="xp-abs x5-escuro" style={{ inset: -400, background: "#030304" }} />
+      <div className="xp-abs x5-escuro" style={{ inset: -400, background: "radial-gradient(ellipse 50% 45% at 50% 50%, #6b0a10 0%, #250406 48%, #070102 100%)" }} />
+      <div className="xp-abs x5-flash" style={{ inset: -400, background: "#ec1c24", opacity: 0 }} />
+      <div className="xp-abs x5-contador" style={{ left: 0, right: 0, top: 250, textAlign: "center", opacity: 0 }}>
+        <div className="xp-h x5-num" style={{ fontSize: 340, lineHeight: 0.85, color: "#f3f2ee", textShadow: "0 0 80px rgba(236,28,36,.8)" }}>
+          {time.length}
+        </div>
+        <div className="xp-mono" style={{ fontSize: 26, letterSpacing: ".5em", marginTop: 26, color: "#ff8c90" }}>
+          PESSOAS · UM TIME
+        </div>
+      </div>
 
       <h2 className="xp-abs xp-h x5-f1" style={{ left: 0, right: 0, top: 380, textAlign: "center" }}>
         <L style={{ fontSize: 96 }}>{c.frase1.split(" ").slice(0, 3).join(" ")}</L>
@@ -1011,8 +969,10 @@ export function Cenas({ time }: { time: Integrante[] }) {
   return (
     <>
       <CenaAbertura />
-      <CenaPerformance />
+      <CenaRecebimento />
       <CenaPrecisao />
+      <CenaPerformance />
+      <CenaLiberacao />
       <CenaInteligencia />
       <CenaPessoas time={time} />
     </>

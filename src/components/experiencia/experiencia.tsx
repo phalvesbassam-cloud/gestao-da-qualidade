@@ -1,5 +1,5 @@
 // EXPERIÊNCIA — tela inicial, modo Explorar (scroll) e modo Apresentação (TV).
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useRouter } from "@tanstack/react-router";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
@@ -8,6 +8,10 @@ import { ArrowLeft, Expand, Minimize, Pause, Play, RotateCcw, Volume2, VolumeX, 
 import { EXPERIENCIA, CAPITULOS, duracaoTotalTv } from "@/lib/experiencia/conteudo";
 import { useOrganograma, ORG_PADRAO, fotoUrl, LIDERANCA, type OrgData } from "@/lib/org";
 import { Cenas, type Integrante } from "./cenas";
+
+/** As cenas são pesadas (SVG + 3D): só re-renderizam se o time mudar — trocar de
+ *  capítulo na barra de progresso não pode redesenhar tudo (isso engasgava o vídeo). */
+const CenasFixas = memo(Cenas);
 import { Veiculo, estadoInicial } from "./veiculo";
 import { construirLinhaDoTempo, type Marco } from "./coreografia";
 import { Trilha } from "./trilha";
@@ -85,7 +89,7 @@ function Poeira({ ativa }: { ativa: boolean }) {
     const g = cv.getContext("2d");
     if (!g) return;
     let raf = 0;
-    const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+    const dpr = 0.6; // poeira é desfocada: meia resolução basta e alivia a GPU
     const ajusta = () => {
       cv.width = cv.clientWidth * dpr;
       cv.height = cv.clientHeight * dpr;
@@ -103,11 +107,15 @@ function Poeira({ ativa }: { ativa: boolean }) {
       q: Math.random() < 0.25,
     }));
     g.globalCompositeOperation = "lighter";
+    let par = false;
     const passo = () => {
+      raf = requestAnimationFrame(passo);
+      par = !par;
+      if (par) return; // 30 quadros/s bastam para a poeira
       g.clearRect(0, 0, cv.width, cv.height);
       for (const p of ps) {
-        p.y -= p.v;
-        p.x += p.d + Math.sin((p.y + p.r) * 12) * 0.00012;
+        p.y -= p.v * 2;
+        p.x += (p.d + Math.sin((p.y + p.r) * 12) * 0.00012) * 2;
         if (p.y < -0.02) {
           p.y = 1.02;
           p.x = Math.random();
@@ -117,7 +125,6 @@ function Poeira({ ativa }: { ativa: boolean }) {
         g.arc(p.x * cv.width, p.y * cv.height, p.r * dpr, 0, Math.PI * 2);
         g.fill();
       }
-      raf = requestAnimationFrame(passo);
     };
     raf = requestAnimationFrame(passo);
     return () => {
@@ -145,8 +152,12 @@ function Teatro({ raizRef, time, tv, leve, extras }: { raizRef: React.RefObject<
   return (
     <div ref={raizRef} className="xp-teatro" aria-hidden={false}>
       <div className="xp-palco">
-        <Cenas time={time} />
+        <CenasFixas time={time} />
       </div>
+      <div className="xp-cortina esq" />
+      <div className="xp-cortina dir" />
+      <div className="xp-cortina topo" />
+      <div className="xp-cortina base" />
       <Poeira ativa={!leve} />
       <div className="xp-flash" />
       <div className="xp-vinheta" />
@@ -202,14 +213,12 @@ function Inicio({ onAssistir, onExplorar, onSistema }: { onAssistir: () => void;
         <div className="xi-linha xp-linha">
           <span className="xp-kicker" style={{ fontSize: "clamp(10px, .9vw, 14px)" }}>{EXPERIENCIA.inicio.kicker}</span>
         </div>
-        <h1 className="xp-h" style={{ marginTop: "3.2vh" }}>
+        <h1 className="xi-titulo" style={{ marginTop: "2.6vh" }}>
           <span className="xi-linha xp-linha">
-            <span style={{ fontSize: "clamp(40px, 5.8vw, 128px)" }}>{EXPERIENCIA.inicio.titulo[0]}</span>
+            <span>{EXPERIENCIA.inicio.titulo[0]}</span>
           </span>
           <span className="xi-linha xp-linha">
-            <span className="xp-serif xp-red" style={{ fontSize: "clamp(56px, 9.6vw, 210px)", lineHeight: 0.9, marginLeft: "0.04em" }}>
-              {EXPERIENCIA.inicio.titulo[1]}
-            </span>
+            <span className="xp-red">{EXPERIENCIA.inicio.titulo[1]}</span>
           </span>
         </h1>
         <div className="xi-linha xp-linha" style={{ maxWidth: 560, marginTop: "3vh" }}>

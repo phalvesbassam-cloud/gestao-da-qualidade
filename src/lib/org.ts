@@ -14,7 +14,7 @@ import hayronn from "@/assets/organograma/hayronn.jpg";
 import jacklane from "@/assets/organograma/jacklane.jpg";
 import josec from "@/assets/organograma/josec.jpg";
 import josem from "@/assets/organograma/josem.jpg";
-import leonardo from "@/assets/organograma/leonardo.jpg";
+import leonardo from "@/assets/organograma/leonardo.png";
 import valdice from "@/assets/organograma/valdice.jpg";
 
 export type Pessoa = {

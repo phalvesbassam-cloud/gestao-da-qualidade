@@ -48,7 +48,7 @@ export const estadoInicial = (): EstadoVeiculo => ({
   orbita: 1.05,
   altura: 0.55,
   distancia: 4.2,
-  deslocX: 0.15,
+  deslocX: 0.22,
   destaque: 0,
 });
 

@@ -14,7 +14,7 @@
   --xp-red: #ec1c24;
   --xp-red-deep: #8a0b10;
   --xp-display: "Archivo", "Inter", system-ui, sans-serif;
-  --xp-serif: "Instrument Serif", Georgia, serif;
+  --xp-serif: "Archivo", "Inter", system-ui, sans-serif;
   --xp-mono: "JetBrains Mono", ui-monospace, monospace;
   --xp-body: "Inter", system-ui, sans-serif;
   background: var(--xp-black);
@@ -107,12 +107,20 @@ html:has(.xp-fixo) {
   line-height: 1;
   margin: 0;
 }
+/* Linha de apoio dos títulos: mesma família do título (Archivo expandida),
+   em peso leve — contraste de peso, não de estilo. */
 .xp-serif {
   font-family: var(--xp-serif);
-  font-style: italic;
+  font-style: normal;
   font-weight: 400;
+  font-stretch: 118%;
+  font-variation-settings: "wdth" 118;
   text-transform: none;
-  letter-spacing: -0.01em;
+  letter-spacing: -0.025em;
+}
+.xp-linha.xp-serif > span {
+  font-size: 0.74em;
+  padding-top: 0.08em;
 }
 .xp-oco {
   color: transparent;
@@ -182,6 +190,44 @@ html:has(.xp-fixo) {
   60% { transform: translate(-13px, 37px); }
   80% { transform: translate(43px, 11px); }
   100% { transform: translate(-7px, -23px); }
+}
+/* Cortinas: escurecem o que sobra fora do palco 16:9 com um degradê suave,
+   para não aparecer "quebra de tom" na borda do palco em telas mais largas/altas. */
+.xp-cortina {
+  position: absolute;
+  pointer-events: none;
+  z-index: 38;
+  --xp-borda-x: max(0px, calc(50vw - 960px * var(--xp-s, 0.5)));
+  --xp-borda-y: max(0px, calc(50vh - 540px * var(--xp-s, 0.5)));
+  --xp-fade: calc(110px * var(--xp-s, 0.5));
+}
+.xp-cortina.esq,
+.xp-cortina.dir {
+  top: 0;
+  bottom: 0;
+  width: calc(var(--xp-borda-x) + var(--xp-fade));
+}
+.xp-cortina.esq {
+  left: 0;
+  background: linear-gradient(90deg, #030304 0, #030304 var(--xp-borda-x), transparent 100%);
+}
+.xp-cortina.dir {
+  right: 0;
+  background: linear-gradient(270deg, #030304 0, #030304 var(--xp-borda-x), transparent 100%);
+}
+.xp-cortina.topo,
+.xp-cortina.base {
+  left: 0;
+  right: 0;
+  height: calc(var(--xp-borda-y) + var(--xp-fade));
+}
+.xp-cortina.topo {
+  top: 0;
+  background: linear-gradient(180deg, #030304 0, #030304 var(--xp-borda-y), transparent 100%);
+}
+.xp-cortina.base {
+  bottom: 0;
+  background: linear-gradient(0deg, #030304 0, #030304 var(--xp-borda-y), transparent 100%);
 }
 .xp-vinheta {
   position: absolute;
@@ -343,8 +389,10 @@ html:has(.xp-fixo) {
 .xp-ui-kpi::before {
   content: "";
   position: absolute;
-  inset: 0 0 auto 0;
-  height: 2px;
+  left: 0;
+  top: 12px;
+  bottom: 12px;
+  width: 2px;
   background: var(--c, #888);
 }
 .xp-ui-kpi small {
@@ -424,7 +472,10 @@ html:has(.xp-fixo) {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  filter: grayscale(1) contrast(1.06) brightness(0.92);
+}
+.xp-retrato {
+  box-shadow: 0 30px 60px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(255, 255, 255, 0.12);
+  border-radius: 6px;
 }
 .xp-retrato .xp-cor {
   filter: none;
@@ -888,7 +939,7 @@ html:has(.xp-fixo) {
 .xp-rotulo-destaque b { left: 72px; top: -112px; font-family: var(--xp-display); font-weight: 800; font-size: 30px; letter-spacing: 0.06em; color: var(--xp-white); }
 .xp-rotulo-destaque b::after {
   content: "a peça principal"; display: block; margin-top: 6px;
-  font-family: var(--xp-serif); font-style: italic; font-weight: 400; font-size: 22px;
+  font-family: var(--xp-serif); font-style: normal; font-weight: 400; font-size: 18px; font-variation-settings: "wdth" 112;
   letter-spacing: 0; text-transform: none; color: var(--xp-red);
 }
 /* perto da borda direita o rótulo vira para a esquerda */
@@ -904,3 +955,21 @@ html:has(.xp-fixo) {
   will-change: transform, opacity;
 }
 .xp-grao { will-change: transform; }
+
+/* Título da capa: tipografia industrial (condensada, de chão de fábrica) */
+.xi-titulo {
+  margin: 0;
+  font-family: "Barlow Condensed", "Archivo", sans-serif;
+  font-weight: 700;
+  text-transform: uppercase;
+  font-size: clamp(46px, 5.6vw, 108px);
+  line-height: 0.92;
+  letter-spacing: 0.01em;
+}
+.xi-titulo .xp-linha:first-child > span {
+  color: var(--xp-white);
+}
+.xi-titulo .xp-linha + .xp-linha > span {
+  font-weight: 600;
+  letter-spacing: 0.04em;
+}

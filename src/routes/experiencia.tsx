@@ -8,10 +8,7 @@ export const Route = createFileRoute("/experiencia")({
   head: () => ({
     meta: [{ title: "Experiência · Qualidade Fras-le Mobility" }],
     links: [
-      {
-        rel: "stylesheet",
-        href: "https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;600&display=swap",
-      },
+      { rel: "stylesheet", href: "https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&display=swap" },
       { rel: "stylesheet", href: xpCss },
     ],
   }),

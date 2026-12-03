@@ -31,11 +31,18 @@ export type ExperienciaConteudo = {
       subtitulo: string;
       foto: Midia | null;
     };
+    recebimento: {
+      rotulo: string;
+      titulo: [string, string];
+      etapas: { rotulo: string; titulo: string; texto: string }[];
+    };
     performance: {
       rotulo: string;
       titulo: string;
       frase: string;
       texto: string;
+      /** Segundo momento da cena: ensaio de carga na Starrett. */
+      carga: { rotulo: string; titulo: string; frase: string; texto: string };
       /** Fotos reais da máquina de ensaio (plano de abertura da cena). */
       fotos: Midia[];
       /** Vídeo real do ensaio (mp4/webm), opcional. */
@@ -48,6 +55,11 @@ export type ExperienciaConteudo = {
       texto: string;
       fotos: Midia[];
       video: string | null;
+    };
+    liberacao: {
+      rotulo: string;
+      titulo: [string, string];
+      etapas: { rotulo: string; titulo: string; texto: string }[];
     };
     inteligencia: {
       rotulo: string;
@@ -73,7 +85,7 @@ export type ExperienciaConteudo = {
   indicadores: { rotulo: string; valor: string }[];
   apresentacao: {
     /** Duração de cada cena no modo TV, em segundos. */
-    duracoes: { abertura: number; performance: number; precisao: number; inteligencia: number; pessoas: number };
+    duracoes: Record<"abertura" | "recebimento" | "precisao" | "performance" | "liberacao" | "inteligencia" | "pessoas", number>;
     /** Repetir automaticamente ao terminar (ex.: TV da recepção). */
     repetir: boolean;
     /** Segundos parado na última imagem antes de encerrar/repetir. */
@@ -98,7 +110,7 @@ export const EXPERIENCIA: ExperienciaConteudo = {
     kicker: "Qualidade · Fras-le Mobility",
     titulo: ["Qualidade", "em ação."],
     texto:
-      "Uma viagem pela nossa operação: dos ensaios de performance às pessoas que fazem a qualidade acontecer.",
+      "Uma viagem pela nossa operação: do caminhão na doca aos ensaios de performance — e às pessoas que fazem a qualidade acontecer.",
   },
   cenas: {
     abertura: {
@@ -109,12 +121,44 @@ export const EXPERIENCIA: ExperienciaConteudo = {
         "Por trás de cada componente, existe tecnologia, análise e pessoas comprometidas com a excelência.",
       foto: null,
     },
+    recebimento: {
+      rotulo: "Recebimento",
+      titulo: ["Tudo começa", "na chegada."],
+      etapas: [
+        {
+          rotulo: "Doca",
+          titulo: "Chegam as peças importadas.",
+          texto: "Caminhão carregado de pallets na doca de recebimento.",
+        },
+        {
+          rotulo: "Amostras",
+          titulo: "Uma caixa de cada SKU.",
+          texto: "As amostras são separadas por processos e montadas em um pallet próprio para inspeção.",
+        },
+        {
+          rotulo: "Rua da Qualidade",
+          titulo: "Aguardando inspeção.",
+          texto: "O pallet segue para os locais da rua da qualidade, aguardando inspeção.",
+        },
+        {
+          rotulo: "Laboratório",
+          titulo: "Do local para o laboratório.",
+          texto: "O inspetor leva as peças no carrinho até o laboratório da Qualidade.",
+        },
+      ],
+    },
     performance: {
       rotulo: "Performance e Engenharia",
       titulo: "Tecnologia em movimento.",
-      frase: "Cada componente precisa demonstrar seu desempenho.",
+      frase: "Cada item precisa demonstrar seu desempenho especificado nos desenhos.",
       texto:
-        "Testes, validações e análises garantem que cada detalhe esteja dentro dos requisitos estabelecidos.",
+        "Na Pronello, o amortecedor trabalha em ciclos de compressão e extensão durante o ensaio de performance.",
+      carga: {
+        rotulo: "Ensaio de carga · Starrett",
+        titulo: "F1 · F2 · F3",
+        frase: "As cargas do amortecedor calculadas e registradas.",
+        texto: "Na Starrett, o amortecedor é fixado e o software calcula as cargas F1, F2 e F3.",
+      },
       fotos: [],
       video: null,
     },
@@ -127,29 +171,50 @@ export const EXPERIENCIA: ExperienciaConteudo = {
       fotos: [],
       video: null,
     },
+    liberacao: {
+      rotulo: "Liberação das amostras",
+      titulo: ["Aprovado.", "Pronto para seguir."],
+      etapas: [
+        {
+          rotulo: "Aprovados",
+          titulo: "De volta à rua da qualidade.",
+          texto: "Inspecionados e aprovados, os amortecedores voltam ao pallet — agora no lado dos aprovados.",
+        },
+        {
+          rotulo: "Armazenagem",
+          titulo: "Cada peça no seu endereço.",
+          texto: "Liberados, seguem para os devidos locais do CD.",
+        },
+      ],
+    },
     inteligencia: {
       rotulo: "Inteligência e Gestão",
-      titulo: ["Por trás dos indicadores,", "existe inteligência."],
+      titulo: ["Por trás de cada indicador,", "existe análise."],
       momentos: [
         {
-          rotulo: "Indicadores",
-          titulo: "Dados transformados em decisões.",
-          texto: "O Quality Command Center reúne inspeções, alertas e não conformidades em um só lugar.",
+          rotulo: "Planilhas",
+          titulo: "Do dado bruto à informação.",
+          texto: "Analistas e assistentes organizam, cruzam e consolidam os registros de inspeção no Excel.",
+        },
+        {
+          rotulo: "Gestão da Qualidade",
+          titulo: "Informação que vira decisão.",
+          texto: "No QualiHub, inspeções, alertas e não conformidades se transformam em indicadores para a gestão.",
         },
         {
           rotulo: "Não conformidades",
-          titulo: "Cada ocorrência tem uma tratativa.",
-          texto: "Análises, indicadores, tratativas e acompanhamento.",
+          titulo: "Cada desvio tem uma tratativa.",
+          texto: "Registro, contenção, causa raiz, ação corretiva e verificação da eficácia — do início ao fim.",
         },
         {
           rotulo: "Fornecedores",
-          titulo: "Parceria que se constrói no detalhe.",
-          texto: "Diálogo técnico por e-mail corporativo, apoiado em desenhos, especificações e informações de engenharia.",
+          titulo: "Parceria construída no detalhe.",
+          texto: "Diálogo técnico com os fornecedores, apoiado em desenhos, especificações e dados de engenharia.",
         },
         {
           rotulo: "Gestão",
-          titulo: "A qualidade também acontece através da informação.",
-          texto: "Pessoas trocando informações e tomando decisões juntas.",
+          titulo: "Qualidade também é informação compartilhada.",
+          texto: "O time analisa junto, alinha prioridades e decide com base em dados.",
         },
       ],
       fotos: [],
@@ -165,7 +230,7 @@ export const EXPERIENCIA: ExperienciaConteudo = {
   },
   indicadores: [],
   apresentacao: {
-    duracoes: { abertura: 17, performance: 24, precisao: 21, inteligencia: 30, pessoas: 34 },
+    duracoes: { abertura: 17, recebimento: 28, precisao: 21, performance: 30, liberacao: 16, inteligencia: 34, pessoas: 30 },
     repetir: true,
     esperaFinal: 6,
   },
@@ -174,15 +239,22 @@ export const EXPERIENCIA: ExperienciaConteudo = {
 
 export const CAPITULOS = [
   { id: "abertura", numero: "01", rotulo: EXPERIENCIA.cenas.abertura.rotulo },
-  { id: "performance", numero: "02", rotulo: EXPERIENCIA.cenas.performance.rotulo },
+  { id: "recebimento", numero: "02", rotulo: EXPERIENCIA.cenas.recebimento.rotulo },
   { id: "precisao", numero: "03", rotulo: EXPERIENCIA.cenas.precisao.rotulo },
-  { id: "inteligencia", numero: "04", rotulo: EXPERIENCIA.cenas.inteligencia.rotulo },
-  { id: "pessoas", numero: "05", rotulo: EXPERIENCIA.cenas.pessoas.rotulo },
+  { id: "performance", numero: "04", rotulo: EXPERIENCIA.cenas.performance.rotulo },
+  { id: "liberacao", numero: "05", rotulo: EXPERIENCIA.cenas.liberacao.rotulo },
+  { id: "inteligencia", numero: "06", rotulo: EXPERIENCIA.cenas.inteligencia.rotulo },
+  { id: "pessoas", numero: "07", rotulo: EXPERIENCIA.cenas.pessoas.rotulo },
 ] as const;
 
 export type CapituloId = (typeof CAPITULOS)[number]["id"];
 
 export function duracaoTotalTv() {
   const d = EXPERIENCIA.apresentacao.duracoes;
-  return d.abertura + d.performance + d.precisao + d.inteligencia + d.pessoas + EXPERIENCIA.apresentacao.esperaFinal;
+  return Object.values(d).reduce((a, b) => a + b, 0) + EXPERIENCIA.apresentacao.esperaFinal;
+}
+
+/** "04" para o capítulo informado. */
+export function numeroDo(id: CapituloId) {
+  return CAPITULOS.find((c) => c.id === id)?.numero ?? "";
 }

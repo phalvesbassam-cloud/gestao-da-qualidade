@@ -5,7 +5,8 @@ import {
   PresentationProvider,
   usePresentation,
 } from "@/contexts/presentation-context";
-import { useCallback, useMemo, useState } from "react";
+import { Suspense, lazy, useCallback, useMemo, useState } from "react";
+const CalendarioPtBR = lazy(() => import("@/components/calendario-ptbr"));
 import {
   LayoutDashboard,
   ClipboardCheck,
@@ -49,8 +50,6 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
-import { Calendar } from "@/components/ui/calendar";
-import { ptBR } from "date-fns/locale";
 
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -860,11 +859,11 @@ function DateField({
       </PopoverTrigger>
       <PopoverContent
         align="start"
-        className="w-auto p-0 rounded-xl border-border/70 bg-popover/95 backdrop-blur-xl shadow-2xl animate-in fade-in-0 zoom-in-95"
+        className="w-auto p-0 rounded-xl border-border/70 bg-popover shadow-2xl animate-in fade-in-0 zoom-in-95"
       >
-        <Calendar
+        <Suspense fallback={<div className="scanline m-6 w-56" />}>
+        <CalendarioPtBR
           mode="single"
-          locale={ptBR}
           selected={selected}
           onSelect={(d) => {
             if (d) onChange(toISODate(d));
@@ -874,6 +873,7 @@ function DateField({
           initialFocus
           className="p-3 pointer-events-auto"
         />
+        </Suspense>
       </PopoverContent>
     </Popover>
   );
