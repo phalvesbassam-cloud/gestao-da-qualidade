@@ -973,3 +973,69 @@ html:has(.xp-fixo) {
   font-weight: 600;
   letter-spacing: 0.04em;
 }
+
+/* Janela "Baixar vídeo (MP4)" do modo apresentação */
+.xp-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 95;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background: rgba(0, 0, 0, 0.72);
+  backdrop-filter: blur(6px);
+}
+.xp-modal-caixa {
+  width: min(560px, 100%);
+  padding: 32px 34px 28px;
+  background: #0d0e11;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-top: 3px solid var(--xp-red);
+  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.6);
+  color: #f3f2ee;
+  font-size: 14.5px;
+  line-height: 1.6;
+}
+.xp-modal-kicker {
+  display: block;
+  font-size: 10px;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: var(--xp-red);
+}
+.xp-modal-caixa h2 {
+  margin: 8px 0 12px;
+  font-family: var(--xp-display);
+  font-size: 30px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+}
+.xp-modal-caixa p {
+  margin: 0 0 12px;
+  color: rgba(243, 242, 238, 0.78);
+}
+.xp-modal-caixa ol {
+  margin: 0 0 12px;
+  padding-left: 22px;
+  list-style: decimal;
+  color: rgba(243, 242, 238, 0.9);
+}
+.xp-modal-caixa li {
+  margin: 4px 0;
+  padding-left: 4px;
+}
+.xp-modal-caixa li::marker {
+  color: var(--xp-red);
+  font-weight: 700;
+}
+.xp-modal-dica {
+  font-size: 12.5px;
+  color: rgba(243, 242, 238, 0.5) !important;
+}
+.xp-modal-acoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 20px;
+}

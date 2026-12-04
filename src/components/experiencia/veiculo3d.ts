@@ -239,26 +239,39 @@ export function criarVeiculo(canvas: HTMLCanvasElement, estado: EstadoVeiculo, o
   // ── Barra estabilizadora (presa na carroceria; as pontas recebem as bieletas)
   const gBarra = grupo("barra", 0);
   const E = (s: number) => new THREE.Vector3(s * 0.585, 0.29, 0.1);
-  const curvaBarra = new THREE.CatmullRomCurve3([
-    E(-1),
-    new THREE.Vector3(-0.5, 0.272, 0.2),
-    new THREE.Vector3(-0.32, 0.25, 0.28),
+  // Trecho central (fica preso nas buchas) + dois braços que giram em torno do
+  // eixo da barra (torção): a ponta sobe e desce junto com a roda, e a bieleta,
+  // que é rígida, só acompanha — nunca muda de comprimento.
+  const curvaCentro = new THREE.CatmullRomCurve3([
+    new THREE.Vector3(-0.31, 0.25, 0.28),
     new THREE.Vector3(0, 0.25, 0.3),
-    new THREE.Vector3(0.32, 0.25, 0.28),
-    new THREE.Vector3(0.5, 0.272, 0.2),
-    E(1),
+    new THREE.Vector3(0.31, 0.25, 0.28),
   ]);
-  malha(new THREE.TubeGeometry(curvaBarra, 90, 0.013, 10), M.escuro, gBarra);
+  malha(new THREE.TubeGeometry(curvaCentro, 40, 0.013, 10), M.escuro, gBarra);
+  const PIVO_BARRA = (s: number) => new THREE.Vector3(s * 0.29, 0.25, 0.28);
+  const bracosBarra = new Map<number, { g: THREE.Group; r: number; fase0: number; rel: THREE.Vector3 }>();
+  for (const s of [-1, 1]) {
+    const piv = PIVO_BARRA(s);
+    const g = new THREE.Group();
+    g.position.copy(piv);
+    gBarra.add(g);
+    const curvaBraco = new THREE.CatmullRomCurve3(
+      [piv.clone(), new THREE.Vector3(s * 0.34, 0.25, 0.278), new THREE.Vector3(s * 0.5, 0.272, 0.2), E(s)].map((q) => q.sub(piv)),
+    );
+    malha(new THREE.TubeGeometry(curvaBraco, 40, 0.013, 10), M.escuro, g);
+    // olhal achatado na ponta do braço, onde entra o pino da bieleta
+    const olhal = malha(new THREE.CylinderGeometry(0.022, 0.022, 0.016, seg), M.escuro, g);
+    olhal.rotation.z = Math.PI / 2;
+    const rel = E(s).sub(piv);
+    olhal.position.copy(rel);
+    bracosBarra.set(s, { g, r: Math.hypot(rel.y, rel.z), fase0: Math.atan2(rel.y, rel.z), rel });
+  }
   for (const s of [-1, 1]) {
     // bucha de borracha + abraçadeira que prendem a barra na carroceria
     const bucha = malha(new THREE.BoxGeometry(0.05, 0.042, 0.048), M.borracha, gBarra);
     bucha.position.set(s * 0.3, 0.251, 0.28);
     const abr = malha(new THREE.BoxGeometry(0.07, 0.01, 0.056), M.aco, gBarra);
     abr.position.set(s * 0.3, 0.276, 0.28);
-    // olhal achatado na ponta da barra, onde entra o pino da bieleta
-    const olhal = malha(new THREE.CylinderGeometry(0.022, 0.022, 0.016, seg), M.escuro, gBarra);
-    olhal.rotation.z = Math.PI / 2;
-    olhal.position.copy(E(s));
   }
 
   // ── Transmissão (fantasma) ───────────────────────────────────────────────
@@ -437,7 +450,11 @@ export function criarVeiculo(canvas: HTMLCanvasElement, estado: EstadoVeiculo, o
     const BJ = v(), K = v(), H = v(), B = v(), T = new THREE.Vector3(s * 0.55, 0.98, -0.06), dir = v(), topoCorpo = v();
     const D = new THREE.Vector3(s * 0.13, 0.3, 0.01);
     const molaMeio = v(), coifaMeio = v();
-    const O = v(), P = v(), R = v(), W = v(), S = v(), u2 = v(), a1 = v(), a2 = v();
+    const O = v(), P = v(), R = v(), W = v(), S = v(), u2 = v(), a1 = v(), a2 = v(), e = v();
+    const bracoBarra = bracosBarra.get(s)!;
+    const pivoBarra = PIVO_BARRA(s);
+    let compBieleta = 0; // comprimento fixo da bieleta (medido na posição de repouso)
+    let faseBraco = bracoBarra.fase0;
 
     function atualizar(y: number, giro: number, esterco: number) {
       const th = Math.asin(Math.max(-0.5, Math.min(0.5, y / 0.36)));
@@ -519,7 +536,25 @@ export function criarVeiculo(canvas: HTMLCanvasElement, estado: EstadoVeiculo, o
       S.copy(B).addScaledVector(dir, 0.175);
       W.set(S.x - s * 0.03, S.y, 0.1);
       ligar(suporteBieleta, S, W);
-      const e = E(s);
+      if (!compBieleta) compBieleta = W.distanceTo(E(s));
+      // ângulo do braço da barra que mantém a bieleta com o mesmo comprimento:
+      // a·sen(φ) + b·cos(φ) = C  →  φ = asen(C/R) − ψ (escolhe a solução mais próxima)
+      {
+        const { r, rel } = bracoBarra;
+        const a = W.y - pivoBarra.y;
+        const b = W.z - pivoBarra.z;
+        const dx = W.x - (pivoBarra.x + rel.x);
+        const C = (a * a + b * b + r * r - compBieleta * compBieleta + dx * dx) / (2 * r);
+        const Rr = Math.hypot(a, b);
+        const psi = Math.atan2(b, a);
+        const base = Math.asin(Math.max(-1, Math.min(1, C / Rr)));
+        const dif = (x: number) => Math.abs(Math.atan2(Math.sin(x - faseBraco), Math.cos(x - faseBraco)));
+        const f1 = base - psi;
+        const f2 = Math.PI - base - psi;
+        faseBraco = dif(f1) <= dif(f2) ? f1 : f2;
+        bracoBarra.g.rotation.x = bracoBarra.fase0 - faseBraco;
+        e.set(pivoBarra.x + rel.x, pivoBarra.y + r * Math.sin(faseBraco), pivoBarra.z + r * Math.cos(faseBraco));
+      }
       u2.subVectors(W, e).normalize();
       ligar(bieleta, a1.copy(e).addScaledVector(u2, 0.045), a2.copy(W).addScaledVector(u2, -0.045));
       [e, W].forEach((ponta, k) => {

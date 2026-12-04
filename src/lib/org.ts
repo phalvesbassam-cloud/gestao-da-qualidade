@@ -67,11 +67,25 @@ const ASSETS: Record<string, string> = {
 };
 
 export function fotoUrl(foto: string): string {
-  if (!foto) return "";
-  if (foto.startsWith("asset:")) return ASSETS[foto.slice(6)] ?? "";
-  if (foto.startsWith("drive:"))
-    return `https://drive.google.com/thumbnail?id=${foto.slice(6)}&sz=w480`;
-  return foto;
+  return fotoUrls(foto)[0] ?? "";
+}
+
+/** Endereços possíveis da foto, do preferido ao reserva (o Drive às vezes falha). */
+export function fotoUrls(foto: string): string[] {
+  if (!foto) return [];
+  if (foto.startsWith("asset:")) {
+    const a = ASSETS[foto.slice(6)];
+    return a ? [a] : [];
+  }
+  if (foto.startsWith("drive:")) {
+    const id = foto.slice(6);
+    return [
+      `https://drive.google.com/thumbnail?id=${id}&sz=w480`,
+      `https://lh3.googleusercontent.com/d/${id}=w480`,
+      `https://drive.google.com/thumbnail?id=${id}&sz=w320`,
+    ];
+  }
+  return [foto];
 }
 
 export function iniciais(nome: string) {
@@ -226,6 +240,26 @@ export function gruposPorCargo(pessoas: Pessoa[]) {
 // Enquanto o Apps Script de gravação não estiver publicado, as edições ficam
 // guardadas neste navegador (só quem editou vê) e o aviso explica o porquê.
 const LOCAL_KEY = "qf-organograma-local";
+// Última versão lida com sucesso da planilha: reserva para quando o Apps Script
+// demora ou falha (melhor que o padrão, que não tem as fotos novas).
+const CACHE_KEY = "qf-organograma-cache";
+
+export function lerOrgCache(): OrgData | null {
+  try {
+    const raw = localStorage.getItem(CACHE_KEY);
+    return raw ? normalizarOrg(JSON.parse(raw)) : null;
+  } catch {
+    return null;
+  }
+}
+
+function gravarCache(org: OrgData) {
+  try {
+    localStorage.setItem(CACHE_KEY, JSON.stringify(org));
+  } catch {
+    /* sem espaço/armazenamento */
+  }
+}
 
 function lerLocal(): OrgData | null {
   try {
@@ -236,18 +270,27 @@ function lerLocal(): OrgData | null {
   }
 }
 
-export type OrgOrigem = "planilha" | "local" | "padrao";
+export type OrgOrigem = "planilha" | "local" | "cache" | "padrao";
 
 export function useOrganograma() {
   const fetchOrg = useServerFn(getOrganograma);
   return useQuery({
     queryKey: ["organograma"],
     queryFn: async (): Promise<{ org: OrgData; salvo: boolean; origem: OrgOrigem }> => {
-      const { json } = await fetchOrg();
+      // O Apps Script às vezes falha/estoura o tempo: tenta de novo antes de desistir.
+      let json: string | null = null;
+      for (let tentativa = 0; tentativa < 2 && !json; tentativa++) {
+        try {
+          json = (await fetchOrg()).json;
+        } catch {
+          json = null;
+        }
+      }
       const local = lerLocal();
       if (json) {
         try {
           const remoto = normalizarOrg(JSON.parse(json));
+          if (remoto !== ORG_PADRAO) gravarCache(remoto);
           // Edição local mais nova que a da planilha (ainda não publicada) continua valendo.
           if (local && String(local.atualizadoEm ?? "") > String(remoto.atualizadoEm ?? "")) {
             return { org: local, salvo: true, origem: "local" };
@@ -258,6 +301,8 @@ export function useOrganograma() {
         }
       }
       if (local) return { org: local, salvo: true, origem: "local" };
+      const cache = lerOrgCache();
+      if (cache) return { org: cache, salvo: true, origem: "cache" };
       return { org: ORG_PADRAO, salvo: false, origem: "padrao" };
     },
     staleTime: 60_000,

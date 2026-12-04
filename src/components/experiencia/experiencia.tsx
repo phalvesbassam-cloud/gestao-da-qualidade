@@ -3,10 +3,10 @@ import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useStat
 import { useRouter } from "@tanstack/react-router";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { ArrowLeft, Expand, Minimize, Pause, Play, RotateCcw, Volume2, VolumeX, X } from "lucide-react";
+import { ArrowLeft, Download, Expand, Minimize, Pause, Play, RotateCcw, Volume2, VolumeX, X } from "lucide-react";
 
 import { EXPERIENCIA, CAPITULOS, duracaoTotalTv } from "@/lib/experiencia/conteudo";
-import { useOrganograma, ORG_PADRAO, fotoUrl, LIDERANCA, type OrgData } from "@/lib/org";
+import { useOrganograma, ORG_PADRAO, fotoUrls, lerOrgCache, LIDERANCA, type OrgData } from "@/lib/org";
 import { Cenas, type Integrante } from "./cenas";
 
 /** As cenas são pesadas (SVG + 3D): só re-renderizam se o time mudar — trocar de
@@ -15,6 +15,13 @@ const CenasFixas = memo(Cenas);
 import { Veiculo, estadoInicial } from "./veiculo";
 import { construirLinhaDoTempo, type Marco } from "./coreografia";
 import { Trilha } from "./trilha";
+import { baixarArquivo, gravacaoSuportada, prepararGravacao, type Gravacao } from "./gravador";
+
+type EstadoGravacao =
+  | null
+  | { fase: "instrucoes" | "preparando" | "gravando" }
+  | { fase: "pronto"; url: string; nome: string; mp4: boolean }
+  | { fase: "erro"; msg: string };
 
 const useIsoLayoutEffect = typeof window === "undefined" ? useEffect : useLayoutEffect;
 
@@ -29,11 +36,68 @@ function perfil() {
   return { leve, reduzido };
 }
 
-function integrantesDe(org: OrgData): Integrante[] {
+type IntegranteBruto = Integrante & { fotos: string[] };
+
+/** Nome, cargo e foto saem sempre do organograma (planilha), na ordem das áreas. */
+function integrantesDe(org: OrgData): IntegranteBruto[] {
   const ordemArea = (id: string) => (id === LIDERANCA ? -1 : org.areas.findIndex((a) => a.id === id));
   return [...org.pessoas]
     .sort((a, b) => ordemArea(a.areaId) - ordemArea(b.areaId) || a.ordem - b.ordem)
-    .map((p) => ({ id: p.id, nome: p.nome, cargo: p.cargo, foto: fotoUrl(p.foto) }));
+    .map((p) => {
+      const fotos = fotoUrls(p.foto);
+      return { id: p.id, nome: p.nome, cargo: p.cargo, foto: fotos[0] ?? "", fotos };
+    });
+}
+
+/** Carrega a imagem de verdade (até decodificar); falha ou demora demais = false. */
+function carregaImagem(url: string, limiteMs = 8000) {
+  return new Promise<boolean>((ok) => {
+    const img = new Image();
+    const t = setTimeout(() => ok(false), limiteMs);
+    img.onload = () => {
+      clearTimeout(t);
+      img.decode?.().then(() => ok(true), () => ok(true)) ?? ok(true);
+    };
+    img.onerror = () => {
+      clearTimeout(t);
+      ok(false);
+    };
+    img.src = url;
+  });
+}
+
+/** Para cada pessoa, usa o primeiro endereço de foto que realmente carrega
+ *  (tenta de novo e usa os reservas do Drive); só sem nenhum vira iniciais. */
+async function resolverFotos(lista: IntegranteBruto[]): Promise<Integrante[]> {
+  return Promise.all(
+    lista.map(async ({ fotos, ...p }) => {
+      for (let rodada = 0; rodada < 2; rodada++) {
+        for (const u of fotos) if (await carregaImagem(u)) return { ...p, foto: u };
+      }
+      return { ...p, foto: "" };
+    }),
+  );
+}
+
+const chaveTime = (t: Integrante[]) => t.map((p) => `${p.id}|${p.nome}|${p.cargo}|${p.foto.length}|${p.foto.slice(-48)}`).join("§");
+
+/** Time com as fotos já testadas; o array só muda quando algo realmente muda. */
+function useTimeResolvido(bruto: IntegranteBruto[]) {
+  const [estado, setEstado] = useState<{ time: Integrante[]; de: IntegranteBruto[] | null }>(() => ({
+    time: bruto.map(({ fotos: _f, ...p }) => p),
+    de: null,
+  }));
+  useEffect(() => {
+    let vivo = true;
+    resolverFotos(bruto).then((time) => {
+      if (!vivo) return;
+      setEstado((e) => ({ time: chaveTime(e.time) === chaveTime(time) ? e.time : time, de: bruto }));
+    });
+    return () => {
+      vivo = false;
+    };
+  }, [bruto]);
+  return { time: estado.time, resolvido: estado.de === bruto };
 }
 
 async function preCarregar(urls: string[], limiteMs = 3500) {
@@ -49,7 +113,7 @@ async function preCarregar(urls: string[], limiteMs = 3500) {
   await Promise.race([Promise.all(tarefas), new Promise((ok) => setTimeout(ok, limiteMs))]);
 }
 
-function midiasDaExperiencia(time: Integrante[]) {
+function midiasDaExperiencia() {
   const c = EXPERIENCIA.cenas;
   return [
     c.abertura.foto?.src,
@@ -57,7 +121,6 @@ function midiasDaExperiencia(time: Integrante[]) {
     ...c.precisao.fotos.map((f) => f.src),
     ...c.inteligencia.fotos.map((f) => f.src),
     c.pessoas.fotoTime?.src,
-    ...time.map((t) => t.foto),
   ].filter(Boolean) as string[];
 }
 
@@ -301,7 +364,7 @@ function Explorar({ time, trilha, onAssistir, onInicio, onSistema }: { time: Int
       st.current = null;
       ctx.revert();
     };
-  }, [leve, reduzido, trilha]);
+  }, [leve, reduzido, trilha, time]);
 
   const irPara = (i: number) => {
     const s = st.current;
@@ -382,12 +445,14 @@ function Explorar({ time, trilha, onAssistir, onInicio, onSistema }: { time: Int
 }
 
 // ── Modo Apresentação (TV) ─────────────────────────────────────────────────
-function Apresentacao({ time, trilha, onSair, onSistema, onExplorar }: { time: Integrante[]; trilha: Trilha; onSair: () => void; onSistema: () => void; onExplorar: () => void }) {
+function Apresentacao({ time, aguardarTime, trilha, onSair, onSistema, onExplorar }: { time: Integrante[]; aguardarTime: boolean; trilha: Trilha; onSair: () => void; onSistema: () => void; onExplorar: () => void }) {
   const raiz = useRef<HTMLDivElement>(null);
   const tlRef = useRef<gsap.core.Timeline | null>(null);
   const barras = useRef<(HTMLElement | null)[]>([]);
   const saidaProgramada = useRef(false);
-  const [pronto, setPronto] = useState(false);
+  const [midiasOk, setMidiasOk] = useState(false);
+  const [esgotou, setEsgotou] = useState(false);
+  const retomarEm = useRef(0);
   const [tocando, setTocando] = useState(true);
   const [ativo, setAtivo] = useState(0);
   const [ocultar, setOcultar] = useState(false);
@@ -396,15 +461,25 @@ function Apresentacao({ time, trilha, onSair, onSistema, onExplorar }: { time: I
   const [telaCheia, setTelaCheia] = useState(false);
   const [marcos, setMarcos] = useState<Marco[]>([]);
   const { leve, reduzido } = useMemo(perfil, []);
+  // gravação do vídeo (MP4)
+  const [gravacao, setGravacao] = useState<EstadoGravacao>(null);
+  const gravRef = useRef<Gravacao | null>(null);
+  const emGravacao = useRef(false); // o seletor do navegador pode tirar da tela cheia
+  const fimGravacaoRef = useRef<(() => void) | null>(null);
+  const tituloAntes = useRef("");
 
-  // pré-carrega fotos e então monta a linha do tempo
+  // pré-carrega as mídias e espera o organograma (fotos, nomes e cargos atuais);
+  // se a planilha não responder em 25 s, começa com a última versão conhecida.
   useEffect(() => {
     let vivo = true;
-    preCarregar(midiasDaExperiencia(time)).then(() => vivo && setPronto(true));
+    preCarregar(midiasDaExperiencia()).then(() => vivo && setMidiasOk(true));
+    const t = setTimeout(() => vivo && setEsgotou(true), 25000);
     return () => {
       vivo = false;
+      clearTimeout(t);
     };
-  }, [time]);
+  }, []);
+  const pronto = midiasOk && (!aguardarTime || esgotou);
 
   useIsoLayoutEffect(() => {
     if (!pronto) return;
@@ -421,6 +496,12 @@ function Apresentacao({ time, trilha, onSair, onSistema, onExplorar }: { time: I
       tlRef.current = tl;
       if (import.meta.env.DEV) (window as unknown as { __xpTv?: gsap.core.Timeline }).__xpTv = tl;
       tl.eventCallback("onComplete", () => {
+        if (gravRef.current) {
+          // gravando: para no último quadro e entrega o vídeo
+          tl.pause();
+          setTimeout(() => fimGravacaoRef.current?.(), 400);
+          return;
+        }
         if (EXPERIENCIA.apresentacao.repetir) {
           tl.restart();
         } else {
@@ -429,7 +510,9 @@ function Apresentacao({ time, trilha, onSair, onSistema, onExplorar }: { time: I
           trilha.definirNivel(0.1);
         }
       });
-      tl.play(0);
+      // organograma chegou depois de começar: remonta e continua do mesmo ponto
+      if (retomarEm.current > 0) tl.seek(retomarEm.current, false);
+      tl.play();
       const loop = () => {
         const t = tl.time();
         let idx = 0;
@@ -449,10 +532,11 @@ function Apresentacao({ time, trilha, onSair, onSistema, onExplorar }: { time: I
     }, el);
     return () => {
       cancelAnimationFrame(raf);
+      retomarEm.current = tlRef.current?.time() ?? 0;
       tlRef.current = null;
       ctx.revert();
     };
-  }, [pronto, leve, reduzido, trilha]);
+  }, [pronto, leve, reduzido, trilha, time]);
 
   const pausarContinuar = useCallback(() => {
     const tl = tlRef.current;
@@ -494,6 +578,84 @@ function Apresentacao({ time, trilha, onSair, onSistema, onExplorar }: { time: I
     requestAnimationFrame(loop);
   }, [marcos, trilha]);
 
+  const finalizarGravacao = useCallback(async () => {
+    const g = gravRef.current;
+    if (!g) return;
+    gravRef.current = null;
+    const res = await g.concluir();
+    emGravacao.current = false;
+    if (tituloAntes.current) document.title = tituloAntes.current;
+    if (!res) {
+      setGravacao({ fase: "erro", msg: "A gravação não gerou nenhum vídeo. Tente de novo." });
+      return;
+    }
+    baixarArquivo(res.url, res.nome);
+    setGravacao({ fase: "pronto", ...res });
+  }, []);
+  fimGravacaoRef.current = finalizarGravacao;
+
+  const cancelarGravacao = useCallback(() => {
+    gravRef.current?.cancelar();
+    gravRef.current = null;
+    emGravacao.current = false;
+    if (tituloAntes.current) document.title = tituloAntes.current;
+    setGravacao(null);
+  }, []);
+
+  const gravar = async () => {
+    if (!gravacaoSuportada()) {
+      setGravacao({ fase: "erro", msg: "Este navegador não permite gravar a tela. Use o Google Chrome ou o Microsoft Edge no computador." });
+      return;
+    }
+    emGravacao.current = true;
+    setGravacao({ fase: "preparando" });
+    try {
+      const g = await prepararGravacao({
+        palco: raiz.current?.querySelector(".xp-palco") ?? null,
+        audio: EXPERIENCIA.trilha.ativa && !mudo,
+      });
+      gravRef.current = g;
+      g.aoInterromper(() => {
+        tlRef.current?.pause();
+        finalizarGravacao();
+      });
+      tituloAntes.current = document.title;
+      setGravacao({ fase: "gravando" });
+      // espera o aviso e os controles sumirem antes do primeiro quadro
+      await new Promise((ok) => setTimeout(ok, 800));
+      if (gravRef.current !== g) return;
+      g.iniciar();
+      reiniciar();
+    } catch (e) {
+      emGravacao.current = false;
+      gravRef.current = null;
+      const negou = e instanceof DOMException && e.name === "NotAllowedError";
+      if (negou) {
+        // desistiu no seletor do navegador: volta a tocar de onde parou
+        setGravacao(null);
+        tlRef.current?.resume();
+        trilha.retomar();
+        setTocando(true);
+      } else {
+        setGravacao({ fase: "erro", msg: "Não foi possível iniciar a gravação. Tente de novo pelo Chrome ou Edge." });
+      }
+    }
+  };
+
+  // progresso da gravação no título da aba (nada aparece por cima do vídeo)
+  const gravando = gravacao?.fase === "gravando";
+  useEffect(() => {
+    if (!gravando) return;
+    const id = setInterval(() => {
+      const tl = tlRef.current;
+      if (tl) document.title = `● Gravando ${Math.round(tl.progress() * 100)}% · Experiência`;
+    }, 500);
+    return () => clearInterval(id);
+  }, [gravando]);
+
+  // saiu da apresentação no meio da gravação: descarta
+  useEffect(() => () => gravRef.current?.cancelar(), []);
+
   const pular = (i: number) => {
     const tl = tlRef.current;
     const m = marcos[i];
@@ -524,6 +686,7 @@ function Apresentacao({ time, trilha, onSair, onSistema, onExplorar }: { time: I
     const aoMudar = () => {
       const cheia = !!document.fullscreenElement;
       setTelaCheia(cheia);
+      if (!cheia && emGravacao.current) return;
       if (!cheia) {
         if (saidaProgramada.current) saidaProgramada.current = false;
         else onSair();
@@ -556,6 +719,10 @@ function Apresentacao({ time, trilha, onSair, onSistema, onExplorar }: { time: I
 
   useEffect(() => {
     const tecla = (e: KeyboardEvent) => {
+      if (gravRef.current || emGravacao.current) {
+        if (e.key === "Escape") cancelarGravacao();
+        return;
+      }
       if (e.code === "Space") {
         e.preventDefault();
         pausarContinuar();
@@ -572,16 +739,16 @@ function Apresentacao({ time, trilha, onSair, onSistema, onExplorar }: { time: I
     };
     window.addEventListener("keydown", tecla);
     return () => window.removeEventListener("keydown", tecla);
-  }, [pausarContinuar, reiniciar, sair, trilha]);
+  }, [pausarContinuar, reiniciar, sair, trilha, cancelarGravacao]);
 
-  const esconder = ocultar && tocando && !fim;
+  const esconder = (ocultar && tocando && !fim) || gravando || gravacao?.fase === "preparando";
 
   return (
     <div className={`xp xp-fixo ${leve ? "xp-leve" : ""} ${esconder ? "xp-esconde-cursor" : ""}`}>
       {!pronto && (
         <div className="xp-carregando">
           <div>
-            Preparando apresentação
+            {midiasOk ? "Buscando organograma atualizado" : "Preparando apresentação"}
             <i />
           </div>
         </div>
@@ -639,12 +806,111 @@ function Apresentacao({ time, trilha, onSair, onSistema, onExplorar }: { time: I
           <button type="button" className="xp-btn" onClick={alternarTelaCheia}>
             {telaCheia ? <Minimize size={14} /> : <Expand size={14} />} {telaCheia ? "Sair da tela cheia" : "Tela cheia"}
           </button>
+          <button
+            type="button"
+            className="xp-btn"
+            onClick={() => {
+              tlRef.current?.pause();
+              trilha.pausar();
+              setTocando(false);
+              setGravacao({ fase: "instrucoes" });
+            }}
+            disabled={!pronto}
+            title="Gera o vídeo da apresentação e baixa em MP4"
+          >
+            <Download size={14} /> Baixar vídeo (MP4)
+          </button>
           <span className="xp-mono" style={{ marginLeft: "auto", fontSize: 10, color: "rgba(255,255,255,.4)" }}>
             Espaço pausa · R reinicia · Esc sai · em loop
           </span>
         </div>
       </div>
-      {fim && (
+      {gravacao && gravacao.fase !== "gravando" && gravacao.fase !== "preparando" && (
+        <div className="xp-modal" role="dialog" aria-modal="true" aria-label="Baixar vídeo">
+          <div className="xp-modal-caixa">
+            {gravacao.fase === "instrucoes" && (
+              <>
+                <span className="xp-mono xp-modal-kicker">Vídeo da apresentação</span>
+                <h2>Baixar em MP4</h2>
+                <p>
+                  O vídeo é gerado gravando a apresentação do começo ao fim, com as fotos e nomes atuais do organograma
+                  (≈ {Math.round(duracaoTotalTv() / 60)} min). O download começa sozinho no final.
+                </p>
+                <ol>
+                  <li>
+                    Clique em <b>Gravar</b>.
+                  </li>
+                  <li>
+                    Na janela do navegador, escolha <b>Esta guia</b> e clique em <b>Compartilhar</b>.
+                  </li>
+                  <li>Não troque de aba nem minimize a janela até terminar (Esc cancela).</li>
+                </ol>
+                <p className="xp-modal-dica">Dica: em tela cheia o vídeo sai com mais resolução. Funciona no Chrome e no Edge.</p>
+                <div className="xp-modal-acoes">
+                  <button type="button" className="xp-btn xp-btn-red" onClick={gravar} autoFocus>
+                    <span style={{ width: 9, height: 9, borderRadius: 9, background: "#fff", display: "inline-block" }} /> Gravar
+                  </button>
+                  <button
+                    type="button"
+                    className="xp-btn"
+                    onClick={() => {
+                      setGravacao(null);
+                      pausarContinuar();
+                    }}
+                  >
+                    Cancelar
+                  </button>
+                </div>
+              </>
+            )}
+            {gravacao.fase === "pronto" && (
+              <>
+                <span className="xp-mono xp-modal-kicker">Vídeo pronto ✓</span>
+                <h2>Download iniciado</h2>
+                <p>
+                  O arquivo <b>{gravacao.nome}</b> foi salvo na pasta de downloads.
+                  {!gravacao.mp4 && " Este navegador só grava em WebM — para sair em MP4, use o Chrome ou o Edge atualizados."}
+                </p>
+                <div className="xp-modal-acoes">
+                  <button type="button" className="xp-btn" onClick={() => baixarArquivo(gravacao.url, gravacao.nome)}>
+                    <Download size={13} /> Baixar de novo
+                  </button>
+                  <button
+                    type="button"
+                    className="xp-btn xp-btn-red"
+                    onClick={() => {
+                      setGravacao(null);
+                      reiniciar();
+                    }}
+                  >
+                    <Play size={13} fill="#fff" /> Continuar apresentação
+                  </button>
+                </div>
+              </>
+            )}
+            {gravacao.fase === "erro" && (
+              <>
+                <span className="xp-mono xp-modal-kicker">Vídeo</span>
+                <h2>Não deu para gravar</h2>
+                <p>{gravacao.msg}</p>
+                <div className="xp-modal-acoes">
+                  <button
+                    type="button"
+                    className="xp-btn"
+                    onClick={() => {
+                      setGravacao(null);
+                      reiniciar();
+                    }}
+                  >
+                    Fechar
+                  </button>
+                </div>
+              </>
+            )}
+          </div>
+        </div>
+      )}
+      {fim && !gravacao && (
         <div className="xp-fim">
           <div style={{ display: "flex", gap: 14, flexWrap: "wrap", justifyContent: "center" }}>
             <button type="button" className="xp-btn xp-btn-red" onClick={reiniciar}>
@@ -668,7 +934,12 @@ export function Experiencia() {
   const router = useRouter();
   const [tela, setTela] = useState<Tela>("inicio");
   const org = useOrganograma();
-  const time = useMemo(() => integrantesDe(org.data?.org ?? ORG_PADRAO), [org.data]);
+  // Enquanto a planilha responde (~8 s), usa a última versão lida neste navegador.
+  const [cache, setCache] = useState<OrgData | null>(null);
+  useEffect(() => setCache(lerOrgCache()), []);
+  const orgFinal = org.data?.org ?? null;
+  const bruto = useMemo(() => integrantesDe(orgFinal ?? cache ?? ORG_PADRAO), [orgFinal, cache]);
+  const { time, resolvido } = useTimeResolvido(bruto);
   const trilhaRef = useRef<Trilha | null>(null);
   if (!trilhaRef.current) trilhaRef.current = new Trilha(EXPERIENCIA.trilha.arquivo, EXPERIENCIA.trilha.volume, EXPERIENCIA.trilha.ativa);
   const trilha = trilhaRef.current;
@@ -699,7 +970,7 @@ export function Experiencia() {
   }, [trilha]);
 
   if (tela === "tv")
-    return <Apresentacao time={time} trilha={trilha} onSair={voltarInicio} onSistema={sistema} onExplorar={() => setTela("explorar")} />;
+    return <Apresentacao time={time} aguardarTime={!orgFinal || !resolvido} trilha={trilha} onSair={voltarInicio} onSistema={sistema} onExplorar={() => setTela("explorar")} />;
   if (tela === "explorar")
     return <Explorar time={time} trilha={trilha} onAssistir={assistir} onInicio={voltarInicio} onSistema={sistema} />;
   return <Inicio onAssistir={assistir} onExplorar={() => setTela("explorar")} onSistema={sistema} />;
